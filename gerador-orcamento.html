@@ -1,1 +1,373 @@
-lkj
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Orçamento — Voalá! Buffet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Arimo:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arimo, Arial, sans-serif; background: #F4EFE9; color: #2A2A2A; }
+  .app { max-width: 820px; margin: 0 auto; padding: 14px; }
+  h1 { font-family: Lora, serif; font-size: 1.3rem; margin: 6px 0 14px; }
+  h1 span { color: #E07B1A; }
+  fieldset { border: 0; background: #fff; border-radius: 14px; padding: 14px; margin: 0 0 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  legend { font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: #B0651C; padding: 0; margin-bottom: 8px; float: left; width: 100%; }
+  label { display: block; font-size: .78rem; color: #666; margin: 8px 0 3px; clear: both; }
+  input, select, textarea { width: 100%; font: inherit; font-size: 16px; padding: 10px; border: 1px solid #DDD3C8; border-radius: 10px; background: #FFFCF8; }
+  textarea { min-height: 90px; resize: vertical; }
+  #texto { min-height: 260px; font-size: 14px; line-height: 1.45; }
+  .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .linha3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .dica { font-size: .75rem; color: #8A7F74; margin-top: 4px; }
+  .calc { margin-top: 10px; padding: 10px; background: #FBEBD9; border-radius: 10px; font-size: .9rem; }
+  .btns { display: grid; gap: 8px; margin: 14px 0; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 14px; cursor: pointer; }
+  .b1 { background: #E07B1A; color: #fff; }
+  .b2 { background: #25D366; color: #fff; }
+  .b3 { background: #EFE6DC; color: #6B5442; font-weight: 400; padding: 9px; font-size: .85rem; }
+  .previa-wrap { overflow: hidden; border-radius: 6px; box-shadow: 0 4px 18px rgba(0,0,0,.15); background: #fff; }
+  #aviso { font-size: .8rem; color: #B03A2E; min-height: 1em; }
+
+  /* ===== FOLHA A4 (794 x 1120 px) ===== */
+  #folha { position: relative; width: 794px; height: 1120px; overflow: hidden; transform-origin: 0 0;
+           background: #fff url("fundo-orcamento.jpg") 0 0 / 100% 100% no-repeat;
+           font-family: Lora, Georgia, serif; color: #1F1F1F; }
+  #folha .ab { position: absolute; }
+  .cab { left: 56px; top: 46px; width: 340px; font-size: 13.5px; line-height: 1.62; }
+  .cab .nome { font-weight: 700; font-size: 21px; line-height: 1.3; margin-bottom: 4px; }
+  .cab b { font-weight: 700; }
+  .marca { right: 70px; top: 122px; width: 170px; text-align: right; }
+  .marca .bf { font-style: italic; font-size: 13px; }
+  .marca .se { font-size: 8.5px; text-align: center; margin-top: 2px; }
+  .orient { right: 44px; top: 180px; width: 460px; text-align: right; font-size: 11.5px; font-style: italic; line-height: 1.5; }
+  .orient b { font-style: normal; }
+  .corpo { left: 48px; top: 228px; width: 700px; height: 612px; font-size: 11.5px; line-height: 1.55; font-style: italic; }
+  .corpo h4 { font-style: normal; font-weight: 700; font-size: 1em; margin: 1.05em 0 .35em; }
+  .corpo h4:first-child { margin-top: 0; }
+  .corpo p { margin: 0 0 .4em; text-indent: 1.6em; text-align: justify; }
+  .corpo b { font-style: normal; font-weight: 700; }
+  .preco { left: 80px; top: 846px; width: 660px; display: flex; align-items: baseline; justify-content: space-between; }
+  .preco .v { font-weight: 700; font-size: 14.5px; }
+  .preco .v span { margin-left: 26px; }
+  .preco .t { font-family: Arimo, sans-serif; font-size: 12px; }
+  .confirmar { left: 80px; top: 873px; font-family: Arimo, sans-serif; font-size: 11.5px; font-weight: 700;
+               color: #fff !important; background: #E07B1A; padding: 5px 14px; border-radius: 20px; text-decoration: none; }
+  .nota { left: 78px; top: 903px; width: 616px; height: 62px; display: flex; align-items: center; justify-content: center;
+          text-align: center; font-style: italic; font-size: 11px; line-height: 1.5; }
+  .ass { right: 44px; top: 1012px; font-family: Arimo, sans-serif; font-size: 11px; }
+  .rod { right: 44px; top: 1050px; text-align: right; font-family: Arimo, sans-serif; font-size: 12px; line-height: 1.9; }
+  .rod .cnpj { font-size: 9px; }
+  .val { left: 48px; top: 1078px; font-family: Arimo, sans-serif; font-weight: 700; font-size: 12.5px; }
+</style>
+</head>
+
+<body>
+<div class="app">
+  <h1>Voalá! <span>Gerador de Orçamento</span></h1>
+
+  <fieldset>
+    <legend>Cliente e evento</legend>
+    <label>Nome do cliente</label>
+    <input id="nome" placeholder="Ex.: Tatiana">
+    <div class="linha">
+      <div><label>Data</label><input id="data" type="date"></div>
+      <div><label>Horário</label><input id="hora" type="time"></div>
+    </div>
+    <div class="linha3">
+      <div><label>Adultos</label><input id="adultos" type="number" min="0" value="0" inputmode="numeric"></div>
+      <div><label>7 a 11 anos</label><input id="c711" type="number" min="0" value="0" inputmode="numeric"></div>
+      <div><label>Menores de 7</label><input id="c7" type="number" min="0" value="0" inputmode="numeric"></div>
+    </div>
+    <label>Orientações do cliente</label>
+    <input id="orient" value="Local com toda estrutura e sem restrições alimentares.">
+  </fieldset>
+
+  <fieldset>
+    <legend>Serviço e valor</legend>
+    <label>Cardápio</label>
+    <select id="cardapio"></select>
+    <label>Nome do serviço no PDF</label>
+    <input id="servico">
+    <div class="linha">
+      <div><label>Modalidade</label><input id="modalidade" value="Volante e Self-service"></div>
+      <div><label>Tempo do serviço</label><input id="tempo" value="3h"></div>
+    </div>
+    <label>Inclusos</label>
+    <input id="inclusos" value="Bebidas, louças e serviços">
+    <div class="linha">
+      <div><label>Valor por integral (R$)</label><input id="unit" type="number" min="0" inputmode="numeric"></div>
+      <div><label>Valor total (R$) — pode ajustar</label><input id="total" type="number" min="0" inputmode="numeric"></div>
+    </div>
+    <label>Texto da linha do valor</label>
+    <input id="rotuloValor" value="Valor do Cardápio + Bebidas + Serviços">
+    <div class="calc" id="calc">—</div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Sugestão do Chefe (texto do PDF)</legend>
+    <textarea id="texto"></textarea>
+    <div class="dica">Linha começando com <b>#</b> vira título. Use <b>**palavra**</b> pra negrito. Linha em branco separa parágrafos. O tamanho da letra se ajusta sozinho pra caber na folha.</div>
+    <div class="linha" style="margin-top:8px">
+      <button type="button" class="b3" id="salvarPadrao">Salvar como padrão deste cardápio</button>
+      <button type="button" class="b3" id="restaurar">Voltar ao texto original</button>
+    </div>
+    <label>Nota da faixa laranja</label>
+    <textarea id="nota" style="min-height:60px">Levamos kits completos de louças simples (pratos, taças e talheres). Caso haja necessidade de kits ornamentados ou mesa posta, o adicional será negociado à parte.</textarea>
+  </fieldset>
+
+  <div class="btns">
+    <button type="button" class="b2" id="compartilhar">📲 Gerar PDF e enviar pro cliente</button>
+    <button type="button" class="b1" id="baixar">⬇️ Só baixar o PDF</button>
+  </div>
+  <div id="aviso"></div>
+
+  <div class="previa-wrap" id="previaWrap">
+    <div id="folha">
+      <div class="ab cab" id="pCab"></div>
+      <div class="ab marca"><div class="bf">Buffet</div><div class="se">Soluções &amp; Eventos</div></div>
+      <div class="ab orient" id="pOrient"></div>
+      <div class="ab corpo" id="pCorpo"></div>
+      <div class="ab preco"><div class="v" id="pValor"></div><div class="t" id="pTempo"></div></div>
+      <a class="ab confirmar" id="pConfirmar" href="#" target="_blank">✅ Toque aqui para confirmar seu pedido pelo WhatsApp</a>
+      <div class="ab nota" id="pNota"></div>
+      <div class="ab ass">Chefe Paulo Roberto</div>
+      <div class="ab rod">Voalá! Buffet<br>Whats/fone: (92) 98847-2009<br><span class="cnpj">CNPJ: 40.623.321/0001-20</span></div>
+      <div class="ab val">*Validade da proposta: 30 dias.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WHATS = "5592988472009";
+
+// Mesma tabela do orcamento-voala.html
+const tabelaPrecos = {
+  faixa_20_30:    { crepe_exec1:120, crepe_exec2:125, crepe_prem:130, pizza_exec1:125, pizza_exec2:130, pizza_prem:135, infantil:110, rodizio_pizza:110, churrasco:120, feijoada:95 },
+  faixa_30_40:    { crepe_exec1:100, crepe_exec2:110, crepe_prem:120, pizza_exec1:110, pizza_exec2:120, pizza_prem:130, infantil:100, rodizio_pizza:100, churrasco:100, feijoada:90 },
+  faixa_40_50:    { crepe_exec1:95,  crepe_exec2:100, crepe_prem:105, pizza_exec1:105, pizza_exec2:110, pizza_prem:115, infantil:90,  rodizio_pizza:90,  churrasco:95,  feijoada:85 },
+  faixa_acima_50: { crepe_exec1:90,  crepe_exec2:95,  crepe_prem:100, pizza_exec1:100, pizza_exec2:105, pizza_prem:110, infantil:90,  rodizio_pizza:90,  churrasco:95,  feijoada:80 }
+};
+
+const cardapios = {
+  crepe_exec1: "Buffet de Crepes Franceses – Executivo 1",
+  crepe_exec2: "Buffet de Crepes Franceses – Executivo 2",
+  crepe_prem: "Buffet de Crepes Franceses – Premium",
+  pizza_exec1: "Buffet de Crepes + Pizza – Executivo 1",
+  pizza_exec2: "Buffet de Crepes + Pizza – Executivo 2",
+  pizza_prem: "Buffet de Crepes + Pizza – Premium",
+  rodizio_pizza: "Rodízio de Pizza",
+  rodizio_pizza_massas: "Rodízio de Pizza + Massas",
+  infantil: "Buffet Infantil",
+  infantil_massas: "Buffet Infantil + Massas",
+  churrasco: "Buffet de Churrasco",
+  feijoada: "Feijoada do Voalá!",
+  personalizado: "Buffet de Cardápio personalizado de jantar"
+};
+
+const RECEPCAO = `# Sugestão do Chefe. Recepção e Acolhida:
+Daremos início ao evento com a recepção e orientação dos convidados, acompanhando sua acomodação nos espaços do salão. Confortavelmente instalados, serão recebidos com bebidas de preferência, enquanto anunciamos a abertura do buffet.`;
+
+const BEBIDAS = `# Bebidas
+Disponíveis durante todo o evento, com serviço direto nas mesas: Água sem gás – Refrigerantes: Coca-Cola, Coca-Zero e Guaraná Antártica – Suco de abacaxi com hortelã – Gelo incluso.`;
+
+const textosOriginais = {
+  churrasco: `${RECEPCAO}
+
+# Entradas e Coquetel
+Como aperitivo inicial, serviremos às mesas: **Linguiça de frango – Linguiça toscana – Asinha de frango – Pão de alho – Queijo coalho**. Esses itens poderão ser solicitados livremente aos garçons, garantindo um momento de coquetel descontraído para recepção e solenidades.
+
+# Churrasco Principal
+Na sequência, serviremos cortes nobres assados na brasa: **Picanha – Alcatra e/ou Contrafilé**. As carnes serão acompanhadas por molhos opcionais (Barbecue e Vinagrete).
+
+# Acompanhamentos
+Arroz branco – Feijão tropeiro – Farofa – Vinagrete – Salada Voalá! (alface, tomate cereja, nozes, palmito, manga e molho de mostarda com mel).
+
+${BEBIDAS}
+
+# Equipe de Serviço
+01 churrasqueiro, 01 cozinheiro ou auxiliares – 1 garçom para bebidas, reposição de louças e atendimento às mesas e apoio geral.`,
+
+  personalizado: `# Sugestão: Atendimento, momentos e o cardápio.
+Iniciaremos o evento com a **recepção e orientação dos convidados** apresentando-lhes as acomodações do recinto. Confortados, serviremos **bebidas de preferência** e anunciaremos as ofertas do buffet.
+Nas **ENTRADAS** do buffet, iniciando às 19h, ficarão os **Salgadinhos variados** (fritos e assados). Tudo será disposto para os convidados degustarem à vontade, self-service. Um breve coquetel para apresentações e solenidades ao momento. Em seguida serviremos duas opções de **PRATOS PRINCIPAIS** e seus acompanhamentos.
+Teremos as opções de massas que serão servidas às 19:30h. A primeira opção será **Lasanha à bolonhesa** (Clássica), assada na hora e servida quente aos convidados. A segunda opção de massa **Farfalle ao molho branco (clássico) com 4 queijos e especiarias**. A terceira, para diversificar e incrementar o cardápio, serviremos uma deliciosa receita de **Nhoque ao molho de tomate, calabresa, bacon, alho poró, alho e cebola, muçarela e manjericão**. Todas as massas poderão ser acompanhadas de **Salada Voalá!** (alface, tomate cereja, nozes, palmito, manga e molho de mostarda com mel). Mais **5 pizzas bem recheadas** serão assadas pra complementar a experiência.
+Para a **sobremesa**, às 20:30h, serviremos as saladas de frutas frescas e acompanhamentos (calda de chocolate, caramelo ou morango e/ou sorvete - opcionais).
+**Nossa equipe** será composta de **2 cozinheiros**, pros preparos e execução, **garçons** para as bebidas, pratos e manutenção das mesas, **copeiros** para reposições de louças e talheres, **auxiliares gerais** pra limpeza da cozinha ao término de evento.`
+};
+
+function textoGenerico(key) {
+  return `${RECEPCAO}
+
+# ${cardapios[key].replace(/^Buffet de /, "")}
+Descreva aqui os itens deste cardápio. Depois toque em "Salvar como padrão deste cardápio" e ele já vem pronto nos próximos orçamentos.
+
+${BEBIDAS}
+
+# Equipe de Serviço
+Cozinheiros, garçons para bebidas, reposição de louças e atendimento às mesas e apoio geral.`;
+}
+
+const $ = id => document.getElementById(id);
+const lerPadrao = k => { try { return localStorage.getItem("voala_txt_" + k); } catch (e) { return null; } };
+const gravarPadrao = (k, v) => { try { localStorage.setItem("voala_txt_" + k, v); return true; } catch (e) { return false; } };
+const original = k => textosOriginais[k] || textoGenerico(k);
+
+const sel = $("cardapio");
+for (const [k, n] of Object.entries(cardapios)) sel.add(new Option(n, k));
+sel.value = "churrasco";
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+function negrito(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); }
+function moeda(n) { return "R$ " + Number(n || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 }); }
+function dataBR(d) { if (!d) return "__/__/__"; const [a, m, dd] = d.split("-"); return `${dd}/${m}/${a.slice(2)}`; }
+function horaBR(h) { if (!h) return "__h"; const [hh, mm] = h.split(":"); return mm === "00" ? `${+hh}h` : `${+hh}h${mm}`; }
+
+function contagem() {
+  const ad = +$("adultos").value || 0, c711 = +$("c711").value || 0, c7 = +$("c7").value || 0;
+  const integrais = ad + Math.floor(c711 / 2) + Math.floor(c7 / 6);
+  return { ad, crian: c711 + c7, integrais };
+}
+
+function precoSugerido(key, integrais) {
+  const faixa = integrais >= 50 ? "faixa_acima_50" : integrais >= 40 ? "faixa_40_50" : integrais >= 30 ? "faixa_30_40" : "faixa_20_30";
+  if (key === "rodizio_pizza_massas" || key === "infantil_massas") {
+    const unit = (tabelaPrecos[faixa].infantil || 100) + 15;
+    return { unit, total: Math.ceil(integrais * unit / 100) * 100 };
+  }
+  const unit = tabelaPrecos[faixa][key];
+  return unit ? { unit, total: integrais * unit } : null;
+}
+
+let totalEditado = false;
+function recalcularValor() {
+  const { integrais } = contagem();
+  const p = precoSugerido(sel.value, integrais);
+  if (p && !$("unit").dataset.manual) $("unit").value = p.unit;
+  const unit = +$("unit").value || 0;
+  if (!totalEditado) {
+    const isMassas = sel.value === "rodizio_pizza_massas" || sel.value === "infantil_massas";
+    $("total").value = isMassas ? Math.ceil(integrais * unit / 100) * 100 : integrais * unit;
+  }
+}
+
+function trocarCardapio() {
+  $("servico").value = cardapios[sel.value];
+  $("texto").value = lerPadrao(sel.value) || original(sel.value);
+  delete $("unit").dataset.manual;
+  totalEditado = false;
+  recalcularValor();
+  render();
+}
+
+function renderTexto(txt) {
+  return txt.split(/\n/).map(l => l.trim()).filter(Boolean).map(l =>
+    l.startsWith("#") ? `<h4>${negrito(l.replace(/^#+\s*/, ""))}</h4>` : `<p>${negrito(l)}</p>`
+  ).join("");
+}
+
+function ajustarFonte() {
+  const c = $("pCorpo");
+  let tam = 12;
+  c.style.fontSize = tam + "px";
+  while (c.scrollHeight > c.clientHeight && tam > 8) { tam -= 0.25; c.style.fontSize = tam + "px"; }
+  $("aviso").textContent = c.scrollHeight > c.clientHeight ? "⚠️ O texto está grande demais pra caber na folha. Corte um pouco." : "";
+}
+
+function linkConfirmacao() {
+  const { ad, crian, integrais } = contagem();
+  const msg = `Olá, Chefe Paulo! Aqui é ${$("nome").value || "cliente"}. Recebi o orçamento e quero CONFIRMAR meu pedido:\n\n` +
+    `• Serviço: ${$("servico").value}\n• Data: ${dataBR($("data").value)}, às ${horaBR($("hora").value)}\n` +
+    `• Convidados: ${integrais} integrais (${ad} adultos${crian ? ` e ${crian} crianças` : ""})\n• Valor: ${moeda($("total").value)}\n\nComo seguimos com a reserva?`;
+  return `https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`;
+}
+
+function render() {
+  const { ad, crian, integrais } = contagem();
+  const conv = `${integrais} integrais (${ad} adultos${crian ? ` e ${crian} crianças` : ""})`;
+  $("calc").innerHTML = `<b>${conv}</b> · ${moeda($("unit").value)} por integral · Total <b>${moeda($("total").value)}</b>`;
+  $("pCab").innerHTML =
+    `<div class="nome">${esc($("nome").value || "Nome do cliente")}</div>` +
+    `Data prevista para o evento: <b>${dataBR($("data").value)}</b>, às <b>${horaBR($("hora").value)}</b>.<br>` +
+    `Convidados: <b>${integrais} integrais</b> (${ad} adultos${crian ? ` e ${crian} crianças` : ""})<br>` +
+    `Serviço: <b>${esc($("servico").value)}</b><br>` +
+    `Modalidade: <b>${esc($("modalidade").value)}</b><br>` +
+    `Inclusos: <b>${esc($("inclusos").value)}</b>`;
+  $("pOrient").innerHTML = `<b>Orientações dos clientes.</b><br>${esc($("orient").value)}`;
+  $("pCorpo").innerHTML = renderTexto($("texto").value);
+  $("pValor").innerHTML = `${esc($("rotuloValor").value)}<span>${moeda($("total").value)}</span>`;
+  $("pTempo").innerHTML = `Tempo do serviço: <b>${esc($("tempo").value)}</b>`;
+  $("pNota").textContent = $("nota").value;
+  $("pConfirmar").href = linkConfirmacao();
+  ajustarFonte();
+}
+
+function escalarPrevia() {
+  const w = $("previaWrap").clientWidth, s = w / 794;
+  $("folha").style.transform = `scale(${s})`;
+  $("previaWrap").style.height = (1120 * s) + "px";
+}
+
+function nomeArquivo() {
+  const n = ($("nome").value || "Cliente").trim().replace(/[^\p{L}\p{N} _-]/gu, "");
+  return `Orcamento Voala - ${n}.pdf`;
+}
+
+async function gerarPdf() {
+  if (typeof html2pdf === "undefined") { alert("Sem internet pra carregar o gerador de PDF. Tente de novo."); return null; }
+  render();
+  const folha = $("folha");
+  const t = folha.style.transform;
+  folha.style.transform = "none";
+  try {
+    return await html2pdf().set({
+      margin: 0,
+      filename: nomeArquivo(),
+      image: { type: "jpeg", quality: 0.95 },
+      html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 794 },
+      jsPDF: { unit: "px", format: [794, 1120], orientation: "portrait", hotfixes: ["px_scaling"] },
+      enableLinks: true
+    }).from(folha).toPdf().get("pdf");
+  } finally {
+    folha.style.transform = t;
+  }
+}
+
+$("baixar").onclick = async () => {
+  const pdf = await gerarPdf();
+  if (pdf) pdf.save(nomeArquivo());
+};
+
+$("compartilhar").onclick = async () => {
+  const pdf = await gerarPdf();
+  if (!pdf) return;
+  const arquivo = new File([pdf.output("blob")], nomeArquivo(), { type: "application/pdf" });
+  if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+    try { await navigator.share({ files: [arquivo], title: nomeArquivo() }); }
+    catch (e) { if (e.name !== "AbortError") pdf.save(nomeArquivo()); }
+  } else {
+    pdf.save(nomeArquivo());
+    alert("Seu navegador não deixa compartilhar direto. O PDF foi baixado: é só anexar no WhatsApp do cliente.");
+  }
+};
+
+$("salvarPadrao").onclick = () => {
+  alert(gravarPadrao(sel.value, $("texto").value) ? "Texto salvo como padrão de " + cardapios[sel.value] + "." : "Não consegui salvar neste navegador.");
+};
+$("restaurar").onclick = () => { $("texto").value = original(sel.value); render(); };
+
+sel.onchange = trocarCardapio;
+["adultos", "c711", "c7"].forEach(id => $(id).addEventListener("input", () => { recalcularValor(); render(); }));
+$("unit").addEventListener("input", () => { $("unit").dataset.manual = "1"; totalEditado = false; recalcularValor(); render(); });
+$("total").addEventListener("input", () => { totalEditado = true; render(); });
+document.querySelectorAll("input:not(#adultos):not(#c711):not(#c7):not(#unit):not(#total), textarea").forEach(el => el.addEventListener("input", render));
+
+window.addEventListener("resize", escalarPrevia);
+document.fonts && document.fonts.ready.then(render);
+trocarCardapio();
+escalarPrevia();
+</script>
+</body>
+</html>
