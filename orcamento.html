@@ -63,9 +63,10 @@
     <p class="titulo">1 · Seu evento</p>
     <input id="nome" placeholder="Seu nome" autocomplete="name">
     <div class="duas">
-      <div><p class="rot">Data</p><input id="data" type="date"></div>
-      <div><p class="rot">Horário</p><input id="hora" type="time"></div>
+      <div><p class="rot">Data</p><input id="data" type="date" required></div>
+      <div><p class="rot">Horário</p><input id="hora" type="time" required></div>
     </div>
+    <div style="margin-top:10px"><p class="rot">Local do evento (bairro)</p><input id="local" placeholder="Ex.: Adrianópolis" required></div>
   </section>
 
   <section class="card">
@@ -74,7 +75,7 @@
       <div class="step"><button data-alvo="adultos" data-d="-5">−</button><input id="adultos" type="number" inputmode="numeric" value="30" min="0"><button data-alvo="adultos" data-d="5">+</button></div></div>
     <div class="pessoa"><div><b>Crianças 7 a 11</b><small>contam meia</small></div>
       <div class="step"><button data-alvo="c711" data-d="-1">−</button><input id="c711" type="number" inputmode="numeric" value="0" min="0"><button data-alvo="c711" data-d="1">+</button></div></div>
-    <div class="pessoa"><div><b>Menores de 7</b><small>a cada 6 conta 1</small></div>
+    <div class="pessoa"><div><b>Menores de 7</b><small>a cada 6 paga 1 inteira · menos de 6, cortesia</small></div>
       <div class="step"><button data-alvo="c7" data-d="-1">−</button><input id="c7" type="number" inputmode="numeric" value="0" min="0"><button data-alvo="c7" data-d="1">+</button></div></div>
     <div class="total-conv" id="totalConv"></div>
   </section>
@@ -105,7 +106,7 @@ const WHATS = "5592988472009";
 const MODALIDADE = "Volante e Self-service";
 const INCLUSOS = "Bebidas, louças e serviços";
 const TEMPO = "4h";
-const ORIENTACAO = "Detalhes do local e restrições alimentares são alinhados no atendimento.";
+const ORIENTACAO = "Detalhes do endereço e restrições alimentares são alinhados no atendimento.";
 const NOTA = "Levamos kits completos de louças simples (pratos, taças e talheres). Caso haja necessidade de kits ornamentados ou mesa posta, o adicional será negociado à parte.";
 
 const tabelaPrecos = {
@@ -169,12 +170,17 @@ const selecionados = new Set();
 
 function contagem() {
   const ad = Math.max(0, +$("adultos").value || 0), c711 = Math.max(0, +$("c711").value || 0), c7 = Math.max(0, +$("c7").value || 0);
-  return { ad, crian: c711 + c7, integrais: ad + Math.floor(c711 / 2) + Math.floor(c7 / 6) };
+  return { ad, c711, c7, crian: c711 + c7, integrais: ad + c711 / 2 + Math.floor(c7 / 6) };
 }
 function convTexto() {
-  const { ad, crian, integrais } = contagem();
-  return `${integrais} integrais (${ad} adultos${crian ? ` e ${crian} crianças` : ""})`;
+  const { ad, c711, c7, integrais } = contagem();
+  const num = integrais.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  const det = [`${ad} adultos`];
+  if (c711) det.push(`${c711} ${c711 === 1 ? "criança" : "crianças"} de 7 a 11 (meia)`);
+  if (c7) det.push(`${c7} ${c7 === 1 ? "menor" : "menores"} de 7 (a cada 6, conta 1)`);
+  return `${num} integrais (${det.join(", ")})`;
 }
+const abaixoMinimo = () => contagem().integrais < 20;
 function preco(k, integrais) {
   const f = integrais >= 50 ? "faixa_acima_50" : integrais >= 40 ? "faixa_40_50" : integrais >= 30 ? "faixa_30_40" : "faixa_20_30";
   if (k === "rodizio_pizza_massas" || k === "infantil_massas") {
@@ -182,7 +188,7 @@ function preco(k, integrais) {
     return { unit, total: Math.ceil(integrais * unit / 100) * 100 };
   }
   const unit = tabelaPrecos[f][k];
-  return unit ? { unit, total: integrais * unit } : { unit: null, total: null };
+  return unit ? { unit, total: Math.round(integrais * unit) } : { unit: null, total: null };
 }
 const moeda = n => n == null ? "Sob consulta" : "R$ " + Number(n).toLocaleString("pt-BR");
 const dataBR = d => { if (!d) return "a definir"; const [a, m, dd] = d.split("-"); return `${dd}/${m}/${a.slice(2)}`; };
@@ -203,7 +209,7 @@ $("limpar").onclick = () => { selecionados.clear(); atualizar(); };
 document.querySelectorAll(".step button").forEach(b => b.onclick = () => {
   const i = $(b.dataset.alvo); i.value = Math.max(0, (+i.value || 0) + +b.dataset.d); atualizar();
 });
-["nome", "data", "hora", "adultos", "c711", "c7"].forEach(id => $(id).addEventListener("input", atualizar));
+["nome", "data", "hora", "local", "adultos", "c711", "c7"].forEach(id => $(id).addEventListener("input", atualizar));
 
 function atualizar() {
   const { integrais } = contagem();
@@ -211,12 +217,12 @@ function atualizar() {
   document.querySelectorAll(".serv").forEach(el => {
     const k = el.dataset.k, p = preco(k, integrais);
     el.classList.toggle("on", selecionados.has(k));
-    $("pr_" + k).innerHTML = p.total == null ? "<b>Sob consulta</b>" : `<b>${moeda(p.total)}</b>R$ ${p.unit}/pessoa`;
+    $("pr_" + k).innerHTML = abaixoMinimo() ? "<b>Falar com humano</b>menos de 20 integrais" : p.total == null ? "<b>Sob consulta</b>" : `<b>${moeda(p.total)}</b>R$ ${p.unit}/pessoa`;
   });
   const m = lista();
   const vals = m.map(k => preco(k, integrais).total).filter(v => v != null);
   if (!m.length) { $("resTxt").textContent = "Escolha um serviço"; $("resVal").textContent = ""; }
-  else if (m.length === 1) { $("resTxt").textContent = servicos[m[0]]; $("resVal").textContent = moeda(preco(m[0], integrais).total); }
+  else if (abaixoMinimo()) { $("resTxt").textContent = "Menos de 20 integrais"; $("resVal").textContent = "Falar com humano"; } else if (m.length === 1) { $("resTxt").textContent = servicos[m[0]]; $("resVal").textContent = moeda(preco(m[0], integrais).total); }
   else { $("resTxt").textContent = `${m.length} serviços · a partir de`; $("resVal").textContent = vals.length ? moeda(Math.min(...vals)) : "Sob consulta"; }
   agendarDesenho();
 }
@@ -280,7 +286,7 @@ function corpo(c, tam, draw) {
   if (b.antes) texto(b.antes);
   if (b.tabela) {
     y += tam * 0.7;
-    y += rich(c, `Serviços orçados para ${contagem().integrais} integrais`, x, y, w, tam, { bold: true, draw }) + tam * 0.4;
+    y += rich(c, `Serviços orçados para ${contagem().integrais.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} integrais`, x, y, w, tam, { bold: true, draw }) + tam * 0.4;
     for (const r of b.tabela) {
       const rh = tam * 1.9;
       if (draw) {
@@ -308,7 +314,8 @@ function desenhar(c) {
   const serv = m.length === 1 ? servicos[m[0]] : m.length > 1 ? `Comparativo de ${m.length} serviços` : "a escolher";
   const cab = [
     `Data prevista para o evento: **${dataBR($("data").value)}**, às **${horaBR($("hora").value)}**.`,
-    `Convidados: **${integrais} integrais** ${convTexto().replace(/^\d+ integrais /, "")}`,
+    `Local: **${$("local").value.trim() || "a definir"}**`,
+    `Convidados: **${integrais.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} integrais** ${convTexto().replace(/^[\d.,]+ integrais /, "")}`,
     `Serviço: **${serv}**`, `Modalidade: **${MODALIDADE}**`, `Inclusos: **${INCLUSOS}**`
   ];
   cab.forEach((l, i) => rich(c, l, 56, 74 + i * 22, 360, 13.5));
@@ -361,23 +368,27 @@ function agendarDesenho() {
 /* ---------- WhatsApp e PDF ---------- */
 function linkWhats() {
   const m = lista(), { integrais } = contagem();
-  const itens = m.map(k => `• ${servicos[k]}: ${moeda(preco(k, integrais).total)}`).join("\n");
+  const itens = m.map(k => abaixoMinimo() ? `• ${servicos[k]}: orçamento com atendimento humano (menos de 20 integrais)` : `• ${servicos[k]}: ${moeda(preco(k, integrais).total)}`).join("\n");
   const msg = `Olá, Chefe Paulo! Aqui é ${$("nome").value.trim() || "um cliente"}. Fiz meu orçamento pelo site do Voalá!\n\n` +
-    `📅 ${dataBR($("data").value)}, às ${horaBR($("hora").value)}\n👥 ${convTexto()}\n\n${itens}\n\n` +
-    (m.length > 1 ? "Qual vocês me recomendam? Quero confirmar." : "Quero confirmar meu pedido!");
+    `📅 ${dataBR($("data").value)}, às ${horaBR($("hora").value)}\n📍 Local: ${$("local").value.trim()}\n👥 ${convTexto()}\n\n${itens}\n\n` +
+    (abaixoMinimo() ? "Somos menos de 20 integrais. Pode montar meu orçamento comigo por aqui?" : m.length > 1 ? "Qual vocês me recomendam? Quero confirmar." : "Quero confirmar meu pedido!");
   return `https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`;
 }
-function valido() {
+function valido(paraPdf = false) {
   if (!$("nome").value.trim()) { alert("Coloque seu nome."); $("nome").focus(); return false; }
+  if (!$("data").value) { alert("Escolha a data do evento."); $("data").focus(); return false; }
+  if (!$("hora").value) { alert("Escolha o horário do evento."); $("hora").focus(); return false; }
+  if (!$("local").value.trim()) { alert("Coloque o local do evento (bairro)."); $("local").focus(); return false; }
   if (!contagem().integrais) { alert("Informe quantos convidados."); return false; }
   if (!lista().length) { alert("Escolha pelo menos um serviço."); return false; }
+  if (paraPdf && abaixoMinimo()) { alert("Para menos de 20 integrais, o orçamento é com atendimento humano. Toque em Confirmar para falar no WhatsApp."); return false; }
   return true;
 }
 const nomeArq = () => `Orcamento Voala - ${($("nome").value.trim() || "Cliente").replace(/[^\p{L}\p{N} _-]/gu, "")}.pdf`;
 
 $("bZap").onclick = () => { if (valido()) location.href = linkWhats(); };
 $("bPdf").onclick = async () => {
-  if (!valido()) return;
+  if (!valido(true)) return;
   if (!window.jspdf) { alert("Sem internet pra gerar o PDF agora. Tente de novo."); return; }
   const bt = $("bPdf"); bt.disabled = true; bt.textContent = "⏳ Gerando...";
   try {
