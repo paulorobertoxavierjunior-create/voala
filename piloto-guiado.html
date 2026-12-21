@@ -1,0 +1,650 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Médico • Elayon Space</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script><link rel="stylesheet" href="health.css">
+<style>
+.hero{background:linear-gradient(135deg,#0a2a2f,#12525a);border:0}.hero h1,.hero b{color:#fff}.hero p{color:#bfe3e0}
+.top{display:flex;align-items:center;gap:12px}.lg{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid #3ecfcf;background:#fff;flex:none}.top h1{font-size:17px;line-height:1.2}
+.stp{display:flex;gap:4px;margin-top:12px}.stp i{flex:1;font-style:normal;text-align:center;font-size:9px;padding:6px 1px;border-radius:8px;background:#ffffff1f;color:#9cc9c6;font-weight:700}.stp i.cur{background:#2a9d8f;color:#fff}.stp i.ok{background:#ffffff3d;color:#fff}
+.scr[hidden],[hidden]{display:none!important}
+.slot{border:1px solid var(--l);border-radius:14px;padding:10px;background:#fff;display:grid;gap:6px}.slot.ok{border-color:#2b8a3e88;background:#f1faf3}.slot.er{border-color:#d9534f88;background:#fdecea}.slot p{font-size:12px;line-height:1.45}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.slot audio{width:100%;height:34px}.stx{font-size:11px;line-height:1.45;color:var(--m)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#eaf4f6;border:1px solid var(--l);border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700}
+.ch{max-height:300px;min-height:90px;overflow-y:auto;padding:10px;background:#f8fbfa;border:1px solid var(--l);border-radius:14px;display:flex;flex-direction:column;gap:7px}
+.bub{flex:none;padding:8px 11px;border-radius:12px;font-size:12.5px;line-height:1.5;max-width:92%;white-space:pre-wrap;cursor:default}.bub.ia{background:#e8f6f1;border:1px solid #2a9d8f55;align-self:flex-start}.bub.u{background:#e6f0fa;border:1px solid #38bdf866;align-self:flex-end}
+.pb{height:6px;background:#e2f1f1;border-radius:6px;overflow:hidden}.pb i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a9d8f,#3ecfcf);transition:width .3s}
+.au{display:grid;gap:6px;border:1px solid var(--l);border-radius:12px;padding:8px;background:#fff}.au .r{display:flex;gap:6px;align-items:center;justify-content:space-between}.au audio{width:100%;height:34px}.au select,.au input{font-size:12px}
+.rc{border:1px solid var(--l);border-radius:10px;padding:6px;display:grid;gap:4px;background:#fff;font-size:11px}.rc img{width:100%;border-radius:8px}
+.tl{display:grid;gap:6px}.tl div{font-size:12px;padding:8px 10px;border-radius:10px;border:1px solid var(--l);background:#fff}.tl div.ok{background:#f1faf3;border-color:#2b8a3e66}
+canvas#sg{width:100%;touch-action:none;border:1px dashed var(--a);border-radius:12px;background:#fff}canvas#sg.on{border-style:solid}
+details.c>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--a);list-style:none;display:flex;justify-content:space-between}details.c>summary::-webkit-details-marker{display:none}details.c>summary::after{content:"▾"}details.c[open]>summary::after{content:"▴"}details.c[open]>summary{margin-bottom:6px}
+.big{font-size:15px;padding:15px}
+.gbox{border:1px solid #06b6d4;box-shadow:0 0 0 3px #06b6d422,0 10px 26px #06b6d41f;background:linear-gradient(180deg,#fff,#f1fcfe)}
+.pill{display:inline-block;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;background:#e6fafd;color:#0e7490;border:1px solid #a5e8f2}.pill.t{background:#fff7e0;color:#92400e;border-color:#fcd88b}
+</style></head><body><div class="w">
+
+<div class="c hero"><div class="top"><img class="lg" src="elayon-logo.png" alt="Elayon" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='elayon_logo.png'}else this.style.display='none'"><div><h1 id="hTit">Área do médico</h1><p id="hSub">Elayon Space · calibração, análise guiada e laudo assinado</p></div></div>
+<div class="stp" id="stp"><i>1 Piloto</i><i>2 Calibração</i><i>3 Cadastro</i><i>4 Análise</i><i>5 Laudo</i><i>6 Habilitar</i></div></div>
+
+<!-- 1 MÉDICO -->
+<section class="scr" id="s1"><div class="c"><div class="row"><h3>🩺 Seu cadastro de piloto</h3><span class="pill" id="mdTag">…</span></div>
+<p id="mdTxt"></p>
+<div><label>Nome completo</label><input id="m_nome" autocomplete="off"></div>
+<div class="g2"><div><label>Registro (CRM, CRFa)</label><input id="m_reg"></div><div><label>Especialidade</label><select id="m_esp"><option>Fonoaudiologia</option><option>Neurologia</option><option>Otorrinolaringologia</option><option>Psicologia</option><option>Psiquiatria</option><option value="Outra">Outra (descreva abaixo)</option></select><input id="m_espO" placeholder="Descreva: qual especialidade ou modalidade?" hidden></div></div>
+<div class="g2"><div><label>Clínica ou serviço</label><input id="m_inst"></div><div><label>WhatsApp profissional</label><input id="m_tel" inputmode="tel"></div></div>
+<div id="clBox" hidden style="display:grid;gap:8px"><label>Clínica (central que certifica seus laudos)</label>
+<div id="clSt" class="stx"></div><div class="row2"><input id="m_cod" placeholder="Código da clínica (ECL-…)" autocomplete="off"><button class="b g" id="bVinc">Vincular</button></div>
+<label style="display:flex;gap:8px;text-transform:none;font-weight:600"><input type="checkbox" id="semCl" style="width:auto"> Continuar sem clínica (o PDF sai só para baixar ou compartilhar)</label></div>
+<div class="hd" style="margin-top:6px"><span>Conta</span><b id="uq">…</b></div>
+<div class="msg" id="m1"></div><button class="b big" id="bIni">Iniciar calibração ▶</button></div></section>
+
+<!-- 2 CALIBRAÇÃO -->
+<section class="scr" id="s2" hidden><div class="c"><h3>🎚️ Calibração do usuário</h3>
+<p id="calTxt0">Três áudios, sempre do zero a cada sessão. Grave aqui ou carregue arquivos já gravados.</p><div id="slots" style="display:grid;gap:8px"></div>
+<div class="msg" id="mC"></div><button class="b big" id="bCal" disabled>Calibrar ▶</button></div>
+<div class="c" id="calRes" hidden><h3>✅ Calibração concluída</h3><div class="chips" id="calCh"></div><p id="calTx" class="stx"></p>
+<div class="row2" id="calVer"></div><div id="gS2"></div><button class="b big" id="bIr">Ir para a área do piloto ▶</button><div class="msg" id="mIr"></div></div></section>
+
+<!-- 3 CADASTRO -->
+<section class="scr" id="s3" hidden><div class="c"><h3>🗂️ Cadastro do usuário</h3><p>Dados do <b>usuário atendido</b> (não os seus). O e-mail precisa ser o da conta Elayon dele: só assim o laudo certificado aparece no cockpit dele. Complete o que souber; o resto a análise faz sozinha.</p>
+<div class="g2"><div><label>Nome</label><input id="c_nome"></div><div><label>E-mail da conta Elayon</label><input id="c_email" type="email"></div></div>
+<div><label>Sua camada neste atendimento</label><select id="c_cam"><option value="fono">1ª camada · Fono (registra e encaminha)</option><option value="neuro">2ª camada · Neuro (registra e encaminha)</option><option value="crs" selected>Camada final · CRS (síntese, alta e entrega ao usuário)</option></select></div>
+<div id="camBox" class="stx" hidden></div>
+<div><label>WhatsApp do usuário (para mandar o link)</label><input id="c_wa" inputmode="tel" placeholder="(92) 9…"></div>
+<div class="g2"><div><label>Idade</label><input id="c_idade" type="number" min="0" max="120"></div><div><label>Sexo</label><select id="c_sexo"><option value=""></option><option>Feminino</option><option>Masculino</option><option>Outro</option><option>Prefere não informar</option></select></div></div>
+<div class="g2"><div><label>Escolaridade (anos)</label><input id="c_esc" type="number" min="0" max="40"></div><div><label>Lateralidade</label><select id="c_lat"><option value=""></option><option>Destro</option><option>Canhoto</option><option>Ambidestro</option></select></div></div>
+<div><label>Língua(s)</label><input id="c_lingua" placeholder="Ex.: português"></div>
+<div><label>Queixa principal</label><textarea id="c_queixa" style="min-height:60px"></textarea></div>
+<div class="g2"><div><label>Diagnóstico prévio</label><input id="c_dx"></div><div><label>Data do diagnóstico</label><input id="c_dxdata" placeholder="mês/ano"></div></div>
+<div class="g2"><div><label>Tempo do evento</label><input id="c_tempo" placeholder="há quanto tempo"></div><div><label>Lesão</label><input id="c_lesao"></div></div>
+<div class="g2"><div><label>Tratamentos</label><input id="c_trat"></div><div><label>Medicação do dia</label><input id="c_med"></div></div>
+<div class="g2"><div><label>Estado no dia</label><input id="c_estado" placeholder="sono, cansaço, rouquidão"></div><div><label>Próteses</label><input id="c_prot"></div></div>
+<div class="g2"><div><label>Celular e ambiente</label><input id="c_cel"></div><div><label>Intercorrências</label><input id="c_inter"></div></div>
+<div><label>Exercícios que o usuário fez (se houver)</label><textarea id="c_exe" style="min-height:50px" placeholder="Ex.: vogal sustentada, contagem 1 a 10, leitura curta"></textarea></div>
+<label style="display:flex;gap:8px;text-transform:none;font-weight:600;margin-top:6px"><input type="checkbox" id="c_cons" style="width:auto"> O usuário foi informado sobre o uso dos áudios e dos dados neste laudo.</label></div>
+<div class="c" id="cnC"><h3>🎙️ Consulta ao vivo (até 5 min)</h3><p>Microfone aberto, sem filtros, por até 5 minutos. O áudio fica só neste aparelho e vai por inteiro apenas à IA da sua conta (Gemini), para ouvir a consulta. A IA monta o relato do usuário, o laudo de apoio e as tarefas. Você aprova, ajusta e assina. Nada aqui é diagnóstico.</p><div class="row2"><button class="b" id="cnG">🎙️ Iniciar consulta</button><button class="b g" id="cnP" hidden>⏹ Encerrar</button></div><div class="msg" id="cnM"></div><div id="cnR" hidden style="display:grid;gap:8px;margin-top:8px"></div></div>
+<div class="c"><h3>🎧 Áudios da consulta</h3><p>Até 4 áudios. Informe a tarefa de cada um.</p>
+<div class="row2"><label class="b" style="cursor:pointer;margin:0">📂 Carregar<input type="file" id="fAud" accept="audio/*" multiple hidden></label><button class="b g" id="bGrav">🎙️ Gravar</button></div>
+<div id="aul" style="display:grid;gap:8px;margin-top:8px"></div>
+<div class="msg" id="m3"></div><button class="b big" id="bGo">⚡ Iniciar análise guiada ▶</button></div></section>
+
+<!-- 4 ANÁLISE GUIADA -->
+<section class="scr" id="s4" hidden><div class="c"><h3>🧠 Análise guiada</h3><div class="pb"><i id="pb"></i></div><div class="ch" id="ch" style="margin-top:8px"></div>
+<div id="gstep" hidden class="c gbox" style="margin-top:10px"><div class="row"><b id="gTit" style="font-size:13px;color:#0e7490"></b><span class="pill" id="gNum"></span></div>
+<div class="chips" id="gVal"></div><textarea id="gNota" style="min-height:56px" placeholder="Sua anotação sobre este gráfico (opcional)"></textarea>
+<div class="row2"><input id="gAsk" placeholder="Pergunte à IA sobre este gráfico"><button class="b g" id="gAskB">Perguntar</button></div>
+<div class="row2"><button class="b g" id="gSkip">Pular o guia deste áudio</button><button class="b" id="gOk">Concluir ▶</button></div></div>
+<div id="obsBox" hidden style="margin-top:8px;display:grid;gap:6px"><label id="obsL">Sua observação sobre este áudio</label><textarea id="obsT" style="min-height:70px" placeholder="Digite aqui o que você observou"></textarea>
+<div class="row2"><button class="b" id="obsOk">Enviar observação ▶</button><button class="b g" id="obsNo">Sem observação</button></div><div class="msg" id="mO"></div></div></div>
+<div class="c" id="stage"><div id="gS4"></div>
+<div id="marc" hidden style="display:grid;gap:6px;margin-top:8px"><div class="row2"><button class="b g" id="bP">⏸ Pausar gráficos</button><button class="b g" id="bMk">📌 Marcar trecho</button></div>
+<div class="row2"><button class="b g" id="bA">⟦ Início aqui</button><button class="b g" id="bB">Fim aqui ⟧</button></div><div class="stx" id="mkT">Trecho: toque em Início e Fim durante o áudio.</div><input id="rt" placeholder="Legenda do trecho (opcional)"><div class="msg" id="mR"></div><div id="rcs" style="display:grid;gap:6px"></div></div></div>
+<button class="b big" id="bLaudo" hidden>Ir para o laudo ▶</button></section>
+
+<!-- 5 LAUDO -->
+<section class="scr" id="s5" hidden><div class="c"><h3>📝 Laudo</h3><div class="stx" id="resumo"></div>
+<div><label>Observações clínicas / pré-diagnóstico (sua responsabilidade)</label><textarea id="l_obs" style="min-height:130px"></textarea></div>
+<div><label>Apoio de IA (editável; entra no laudo como apoio, sob sua responsabilidade)</label><textarea id="l_ia" style="min-height:130px"></textarea></div>
+<div class="c" style="box-shadow:none"><h3>💬 Conversar com a IA sobre este laudo</h3><p style="font-size:12px">Pergunte, peça ideias ou uma redação. O que a IA responder só entra no laudo se você tocar em um dos botões abaixo da resposta; tudo continua editável.</p>
+<div id="lcLog" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;margin-bottom:6px"></div>
+<div class="row2"><button class="b g sm" data-lq="Resuma os achados mais importantes das medidas, sem diagnóstico.">Resumir achados</button><button class="b g sm" data-lq="Quais pontos de atenção o médico deveria observar nestas medidas?">Pontos de atenção</button></div>
+<textarea id="lcQ" placeholder="Pergunte à IA sobre as medidas, a redação ou a sua observação…" style="min-height:60px;margin-top:6px"></textarea>
+<div class="row2" style="margin-top:6px"><button class="b" id="lcSend">Perguntar</button><button class="b g" id="lcRed">🔄 Refazer o apoio de IA</button></div><div class="msg" id="mLc"></div></div>
+<div class="g2"><div><label>Severidade (0–10)</label><input id="l_sev" type="number" min="0" max="10" value="5"></div><div><label>Conduta</label><input id="l_cd" value="Fonoaudiologia 2x/semana"></div></div>
+<div><label>Exercícios para o Vibes 8</label><textarea id="l_ex" style="min-height:60px"></textarea></div>
+<div class="c" style="box-shadow:none"><h3>✅ Tarefas deste laudo</h3><p style="font-size:12px">O que você marcar entra no PDF do laudo e vai para a fila do paciente quando a clínica liberar. Laudo e tarefas seguem juntos, com a mesma assinatura.</p>
+<input id="t_tit" placeholder="Título das tarefas" value="Tarefas da consulta"><div id="t_ex" style="display:grid;gap:6px;margin:6px 0"></div>
+<div><label>Prazo (dias)</label><input id="t_dias" type="number" min="1" max="60" value="3"></div></div>
+<details class="c" style="box-shadow:none"><summary>Faixas de autoexame (montadas pela análise; ajuste se quiser)</summary>
+<div class="g2"><div><label>F0 mín (Hz)</label><input id="f1" type="number"></div><div><label>F0 máx (Hz)</label><input id="f2" type="number"></div></div>
+<div class="g2"><div><label>Jitter máx (%)</label><input id="jt" type="number" step="0.1"></div><div><label>Shimmer máx (dB)</label><input id="sh" type="number" step="0.1"></div></div>
+<div class="g2"><div><label>HNR mín (dB)</label><input id="hn" type="number" step="0.1"></div><div><label>Pausas máx</label><input id="ps" type="number"></div></div></details></div>
+<div class="c"><h3>✍️ Assinatura</h3><canvas id="sg" width="700" height="240"></canvas>
+<div class="row2" style="margin-top:6px"><button class="b g" id="bH">🖌️ Habilitar pincel</button><button class="b g" id="bL">Limpar</button></div><button class="b g" id="bUs" style="margin-top:6px">Usar assinatura salva</button>
+<label style="display:flex;gap:8px;text-transform:none;font-weight:600;margin-top:8px"><input type="checkbox" id="ok" style="width:auto"> Revisei as medidas e assumo a responsabilidade clínica por este laudo.</label>
+<div class="msg" id="m5"></div><button class="b big" id="bAss">Assinar e gerar PDF ▶</button></div></section>
+
+<!-- 6 ENTREGA -->
+<section class="scr" id="s6" hidden>
+<div class="c gbox" id="s6tr" hidden><h3>🎓 Treinamento concluído</h3><p>Você leu os 8 gráficos, anotou, assinou e gerou o PDF. O documento de treinamento não tem validade clínica e não ativa a camada Health.</p><p style="margin-top:8px"><b>Próximo passo:</b> cadastre-se como piloto e ative a credencial para abrir o cockpit real.</p><a class="b" href="trilha.html?p=piloto" style="display:block;margin-top:8px;text-align:center;text-decoration:none">🧭 Continuar na minha trilha</a>
+<div class="msg" id="m6a"></div><a class="b big" href="piloto-guiado.html?modo=real" id="bReal">Avançar para o cockpit real ▶</a>
+<div class="row2"><button class="b g" data-go="1">↺ Refazer desde o início</button><button class="b g" data-go="2">Voltar à calibração</button></div>
+<div class="row2"><button class="b g" data-go="4">Rever a análise</button><button class="b g" data-go="5">Rever o laudo</button></div></div>
+<div class="c"><h3 id="s6t">📄 Laudo pronto</h3><div class="tl" id="tl"></div>
+<iframe id="pv" style="width:100%;height:420px;border:1px solid var(--l);border-radius:12px;margin-top:8px;background:#fff"></iframe>
+<div class="row2" style="margin-top:8px"><button class="b g" id="bDl">⬇ Baixar PDF</button><a class="b g" id="bAb" target="_blank" rel="noopener">👁 Abrir em tela cheia</a></div>
+<button class="b big" id="bEnv" style="margin-top:8px">✅ Habilitar a ferramenta do usuário</button><button class="b g" id="bShare">📤 Compartilhar o PDF</button><div class="msg" id="m6"></div><div id="cvBox" style="display:none;gap:8px;margin-top:8px"></div>
+<p class="stx" id="s6p">Toque em Habilitar. Depois, mande o link pelo WhatsApp: ele cria a conta com o e-mail do cadastro e já encontra laudo, tarefas e a IA prontos.</p></div>
+<button class="b g big" id="bFim">Encerrar sessão e atender outro usuário</button></section>
+
+<div id="gwrap" hidden><div id="grid"></div><audio id="aud" controls style="width:100%;margin-top:6px"></audio></div>
+<p style="text-align:center"><a href="/app-medico.html" data-home style="color:var(--a);font-weight:700;font-size:11px">⬅ Voltar à ferramenta do médico</a> · <a href="termos.html" style="color:var(--a);font-weight:700;font-size:11px">Termos</a> · <a href="privacidade.html" style="color:var(--a);font-weight:700;font-size:11px">Privacidade</a></p>
+</div>
+<script src="elayon-legal.js"></script><script src="health-core.js"></script><script src="health-dsp.js"></script><script src="vibes8.js"></script><script src="espaco-comum.js"></script>
+<script>
+const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+const TAREFAS=['Tarefa não informada','Vogal sustentada','Fala espontânea','Leitura em voz alta','Descrição de figura/cena','Contagem ou sequência automática','Repetição de frases','Outra'];
+const ET=['Teste de conexão: diga apenas “olá”, de forma rápida e natural.','Conte de um até dez, devagar e com voz tranquila.','Sustente a vogal “a” por cerca de cinco segundos e, depois, diga a data de hoje.'];
+const ETN=['Olá','Contar até 10','Vogal A e data'];
+let MODO="treino",CLIN=null,VINC=[],TOURS=0,U,PROF={},PIL=null,V=null,CAL=[null,null,null],AU=[],RC=[],REF=null,ULT=null,DOC={},CUR=null,mA=null,mB=null,cdT=0,REC=null,ENV=false;
+const mv=x=>x?x.m:'—',msg=(id,t,e)=>{const m=$(id);if(m){m.textContent=t||'';m.style.color=e?'#b91c1c':''}};
+const url=a=>a._u||(a._u=URL.createObjectURL(new Blob([a.ab],{type:a.tipo||'audio/webm'})));
+function show(n){document.querySelectorAll('.scr').forEach((s,i)=>s.hidden=i+1!==n);[...$('stp').children].forEach((e,i)=>e.className=i+1<n?'ok':i+1===n?'cur':'');
+  const g=$('gwrap');const dest={2:'gS2',4:'gS4'}[n];if(dest){$(dest).appendChild(g);g.hidden=false;V&&V.fit()}else g.hidden=true;scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- medida (mesmo motor do piloto) ---------- */
+async function atMede(a,o){o=o||{};
+  const SR=44100;let buf=await new OAC(1,1,SR).decodeAudioData(a.ab.slice(0));if(o.max&&buf.duration>o.max){const n=Math.floor(o.max*SR),nb=new AudioBuffer({length:n,numberOfChannels:1,sampleRate:SR});nb.copyToChannel(buf.getChannelData(0).slice(0,n),0);buf=nb}const dur=buf.duration;
+  if(dur<(o.lenient?.3:1))throw new Error('áudio muito curto');
+  const oc=new OAC(1,Math.ceil(dur*SR),SR),src=oc.createBufferSource();src.buffer=buf;
+  const an_=oc.createAnalyser();an_.fftSize=2048;an_.smoothingTimeConstant=.3;src.connect(an_);an_.connect(oc.destination);
+  R.ctx=oc;R.an=an_;R.sr=SR;R.buf=new Float32Array(2048);R.fb=new Float32Array(1024);R.fl=[];R.P=[];R.A=[];R.vz=[];R.prev=.3;D.jit=0;D.shim=0;
+  const tk=[];
+  try{for(let t=.05;t<dur-.02;t+=.05){const tt=t;oc.suspend(tt).then(()=>{try{const k=analisar();D.jit=k.jit;D.shim=k.shim;k.ct=tt;{let p=0;for(const v of R.buf){const q=v<0?-v:v;if(q>p)p=q}k.pk=p}tk.push(k)}catch(e){}oc.resume()})}
+    src.start();await oc.startRendering()}finally{R.an=null;R.ctx=null}
+  const fr=tk.length?tk.filter(k=>k.voz).length/tk.length:0;
+  if(tk.length<(o.lenient?4:10))throw new Error('áudio muito curto');
+  let S0=null;try{S0=analisarSessao(tk)}catch(e){}
+  if(!S0||S0.res.fon<.05){if(o.lenient&&fr>=.05){a.tkm=tk;a.res={dur:+dur.toFixed(2),fon:+fr.toFixed(2),curto:true};a.img=null;return}throw new Error('não detectei voz neste áudio')}
+  const {res,sec,ret}=S0;res.crs=crsTemporal(tk);res.qual=qualidade(tk);res.jan=crsJanelas(tk);res.nucp=null;
+  a.tkm=tk;a.res=res;a.img=espectroide(tk,sec,ret,Math.max(1,res.dur))}
+async function bufDe(file){return file.arrayBuffer()}
+async function grava(btn,fim){
+  if(REC){REC.parar();return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){return null}
+  const ch=[],mr=new MediaRecorder(st),txt=btn.textContent;mr.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
+  mr.onstop=async()=>{clearTimeout(lim);st.getTracks().forEach(t=>t.stop());REC=null;btn.textContent=txt;const b=new Blob(ch,{type:mr.mimeType||'audio/webm'});fim(await b.arrayBuffer(),b.type,'gravação '+new Date().toLocaleTimeString('pt-BR'))};
+  const lim=setTimeout(()=>mr.state!=='inactive'&&mr.stop(),60000);REC={parar:()=>mr.stop()};mr.start(1000);btn.textContent='⏹ Parar'}
+
+/* ---------- 1 médico ---------- */
+$('m_esp').onchange=()=>{$('m_espO').hidden=$('m_esp').value!=='Outra'};
+function prefill(){const P=PIL||{};$('m_nome').value=P.nome_completo||PROF.nome||'';$('m_reg').value=P.crm_crfa_crp||'';if(P.especialidade){if(/^Outra:/.test(P.especialidade)){$('m_esp').value='Outra';$('m_espO').value=P.especialidade.replace(/^Outra:\s*/,'')}else $('m_esp').value=P.especialidade}$('m_esp').onchange();$('m_inst').value=P.instituicao||'';$('m_tel').value=P.telefone||'';
+  $('uq').textContent=(PROF.nome||(U.email||'').split('@')[0])+' · '+U.email}
+$('bIni').onclick=()=>{const n=$('m_nome').value.trim(),r=$('m_reg').value.trim();if(!n)return msg('m1','Informe o seu nome.',1);if($('m_esp').value==='Outra'&&!$('m_espO').value.trim())return msg('m1','Descreva a sua especialidade ou modalidade no campo "Outra".',1);
+  DOC={nome_completo:n,crm_crfa_crp:r,especialidade:($('m_esp').value==='Outra'?'Outra: '+$('m_espO').value.trim():$('m_esp').value),instituicao:$('m_inst').value.trim(),telefone:$('m_tel').value.trim()};msg('m1','');slotsRender();try{const sp=DOC.especialidade||'';$('c_cam').value=/fono/i.test(sp)?'fono':/neuro/i.test(sp)?'neuro':'crs'}catch(e){}show(2)};
+
+/* ---------- 2 calibração ---------- */
+function slotsRender(){CAL=[null,null,null];$('calRes').hidden=true;$('bCal').disabled=true;msg('mC','');
+  $('slots').innerHTML=ET.map((t,i)=>`<div class="slot" id="sl${i}"><b style="font-size:13px">${i+1} · ${ETN[i]}</b><p>${t}</p><div class="row2"><label class="b g" style="cursor:pointer;margin:0">📎 Carregar<input type="file" accept="audio/*" hidden data-s="${i}"></label><button class="b g" data-r="${i}">🎙️ Gravar</button></div><div class="stx" id="ss${i}">Aguardando áudio.</div></div>`).join('')}
+function calSet(i,ab,tipo,nome){const a=CAL[i]={ab,tipo,nome,res:null};$('sl'+i).className='slot';$('ss'+i).innerHTML=`${esc(nome)}<audio controls src="${url(a)}"></audio>`;$('bCal').disabled=CAL.some(x=>!x);rdSalvar()}
+$('slots').addEventListener('change',async e=>{const i=e.target.dataset&&e.target.dataset.s;if(i==null)return;const f=e.target.files[0];e.target.value='';if(f)calSet(+i,await bufDe(f),f.type,f.name)});
+$('slots').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.r;if(i==null)return;grava(e.target,(ab,t,n)=>calSet(+i,ab,t,n)).then(r=>{if(r===null)msg('mC','Microfone indisponível ou sem permissão.',1)})});
+$('bCal').onclick=async()=>{
+  $('bCal').disabled=true;msg('mC','⏳ medindo os 3 áudios…');const falha=[];
+  for(let i=0;i<3;i++){const a=CAL[i];a.res=null;try{await atMede(a,{lenient:i===0});$('sl'+i).className='slot ok';
+      $('ss'+i).innerHTML=`${esc(a.nome)} · ✔ ${a.res.curto?'voz detectada (áudio curto)':'F0 '+mv(a.res.f0)+' Hz · fala '+Math.round(a.res.fon*100)+'%'}<audio controls src="${url(a)}"></audio>`}
+    catch(e){falha.push(i+1);$('sl'+i).className='slot er';$('ss'+i).innerHTML=`${esc(a.nome)} · ❌ ${esc(e.message)}`}}
+  if(falha.length){msg('mC',`Substitua o(s) áudio(s) ${falha.join(', ')} e calibre de novo.`,1);$('bCal').disabled=false;return}
+  msg('mC','');calMostra()};
+function calMostra(){
+  const M=k=>{const v=CAL.map(a=>a.res[k]&&a.res[k].m).filter(x=>x!=null);return v.length?+(v.reduce((s,x)=>s+x,0)/v.length).toFixed(2):null};
+  const f0=M('f0'),ji=M('jit'),sh=M('shim'),hn=M('hnr');
+  $('calCh').innerHTML=[['F0 médio',f0,'Hz'],['Jitter',ji,'%'],['Shimmer',sh,'dB'],['HNR',hn,'dB']].map(([n,v,u])=>`<span class="chip">${n}: ${v==null?'—':v+' '+u}</span>`).join('');
+  $('calTx').textContent='Referência do usuário nesta sessão, calculada dos 3 áudios. Toque em um áudio para ver os 8 gráficos se moverem com a voz.';
+  $('calVer').innerHTML=ETN.map((n,i)=>`<button class="b g" data-v="${i}">▶ ${n}</button>`).join('');$('calRes').hidden=false;$('bCal').hidden=true;
+  if(!V)V=Vibes8.mount($('grid'));show(2);$('calRes').hidden=false;$('bCal').hidden=true;ver(CAL[2]);
+  let n=14;clearInterval(cdT);cdT=setInterval(()=>{n--;msg('mIr',`Abrindo a área do piloto em ${n} s…`);if(n<=0){clearInterval(cdT);irPiloto()}},1000)}
+$('calVer').onclick=e=>{const i=e.target.dataset&&e.target.dataset.v;if(i!=null)ver(CAL[+i])};
+function ver(a){const au=$('aud');au.src=url(a);V.replay(a.tkm,()=>au.currentTime);V.pause(false);au.currentTime=0;au.play().catch(()=>{})}
+function irPiloto(){clearInterval(cdT);try{$('aud').pause()}catch(e){}$('bCal').hidden=false;cadPre();show(3)}
+$('bIr').onclick=irPiloto;
+
+/* ---------- 3 cadastro ---------- */
+let PRE=null;
+function cadPre(){if(MODO==='treino'){if(!cv('c_nome'))$('c_nome').value='Paciente de treinamento';if(!cv('c_email'))$('c_email').value=U.email||'';$('c_cons').checked=true}
+  if(!PRE&&/[?&]pre=1/.test(location.search)){try{const x=JSON.parse(localStorage.getItem('elx_laudo_pre')||'null');if(x&&Date.now()-x.ts<864e5)PRE=x}catch(e){}
+    if(PRE){if(!cv('c_nome')&&PRE.nome)$('c_nome').value=PRE.nome;if(!cv('c_email')&&PRE.email)$('c_email').value=PRE.email;if(!cv('c_queixa')&&PRE.relato.length)$('c_queixa').value=PRE.relato.slice(0,3).join('; ');msg('m3','Pré-laudo da sessão carregado (relato, apoio e tarefas). Carregue o áudio bruto abaixo (📂) ou grave, inicie a análise e o resto já vem preenchido.')}}
+  renAud()}
+const tarOk=a=>a.tarefa&&a.tarefa!==TAREFAS[0]&&a.tarefa!=='Outra';
+async function addAud(ab,tipo,nome,ts){if(AU.length>=4)return msg('m3','Máximo de 4 áudios na consulta.',1);AU.push({ab,tipo,nome,ts:ts||Date.now(),tarefa:TAREFAS[0]});renAud();rdSalvar()}
+$('fAud').onchange=async e=>{const fs=[...e.target.files].sort((x,y)=>(x.lastModified-y.lastModified)||x.name.localeCompare(y.name));e.target.value='';for(const f of fs)await addAud(await bufDe(f),f.type,f.name,f.lastModified)};
+$('bGrav').onclick=()=>grava($('bGrav'),(ab,t,n)=>addAud(ab,t,n)).then(r=>{if(r===null)msg('m3','Microfone indisponível ou sem permissão.',1)});
+
+/* ---------- consulta ao vivo: mic aberto até 5 min, IA monta laudo e tarefas, o piloto aprova ---------- */
+let CNREC=null,CNWL=null;
+const mmss=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+$('cnG').onclick=async()=>{
+  if(!cv('c_nome')||!cv('c_email'))return msg('cnM','Informe nome e e-mail da conta Elayon do usuário, logo acima.',1);
+  if(!$('c_cons').checked)return msg('cnM','Marque que o usuário foi informado e concordou com a gravação e o uso dos dados.',1);
+  if(AU.length>=4)return msg('cnM','Máximo de 4 áudios. Remova um da lista.',1);
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}})}catch(e){return msg('cnM','Microfone indisponível ou sem permissão.',1)}
+  try{CNWL=await navigator.wakeLock.request('screen')}catch(e){}
+  const ch=[],mr=new MediaRecorder(st),t0=Date.now();let tk=0,lim=0;
+  mr.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
+  mr.onstop=()=>{clearInterval(tk);clearTimeout(lim);st.getTracks().forEach(x=>x.stop());try{CNWL&&CNWL.release()}catch(e){}CNREC=null;$('cnG').hidden=false;$('cnP').hidden=true;
+    if(Date.now()-t0<8000)return msg('cnM','Consulta com menos de 8 s. Grave de novo.',1);cnProcessa(new Blob(ch,{type:mr.mimeType||'audio/webm'}))};
+  lim=setTimeout(()=>mr.state!=='inactive'&&mr.stop(),300000);
+  CNREC=mr;mr.start(1000);$('cnG').hidden=true;$('cnP').hidden=false;$('cnR').hidden=true;
+  tk=setInterval(()=>msg('cnM','● Gravando '+mmss(Math.floor((Date.now()-t0)/1000))+' de 05:00. Encerra sozinho no limite.'),500)};
+$('cnP').onclick=()=>{if(CNREC&&CNREC.state!=='inactive')CNREC.stop()};
+const cnB64=b=>new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>er(new Error('Não consegui ler o áudio.'));r.readAsDataURL(b)});
+async function cnProcessa(b){
+  msg('cnM','Medindo o áudio (os primeiros 2 minutos entram nas medidas)…');
+  const a={ab:await b.arrayBuffer(),tipo:b.type,nome:'Consulta '+new Date().toLocaleTimeString('pt-BR'),ts:Date.now(),tarefa:'Fala espontânea'};
+  try{await atMede(a,{max:120})}catch(e){return msg('cnM','Não consegui medir este áudio: '+(e.message||e)+'. Grave de novo, mais perto do microfone.',1)}
+  AU.push(a);renAud();try{rdSalvar()}catch(e){}
+  msg('cnM','A IA está ouvindo a consulta. Pode levar até um minuto…');
+  let j=null,aviso='';try{j=await cnIA(b,a)}catch(e){aviso=e.message||String(e)}
+  cnRevisa(a,j,aviso)}
+async function cnIA(b,a){
+  const c=provLista(PROF).find(x=>x.p==='gemini');if(!c)throw new Error('Ouvir a consulta exige uma chave Gemini no seu perfil. As medidas seguem valendo.');
+  let ctx='';try{ctx=ctxCad()}catch(e){}
+  const cat=TAR.map(t=>t[0]+' = '+t[1]).join('; ');
+  const prompt=`Você ouve o áudio de uma consulta de fala/voz (até 5 minutos). Devolva SOMENTE um JSON, sem texto fora dele, neste formato: {"subjetivo":["até 6 queixas ou relatos do usuário, curtos, como ele disse"],"observado":"até 80 palavras: só o que foi dito e medido, sem diagnóstico","como_alcancar":["até 4 formas práticas de trabalhar as queixas, usando só exercícios do catálogo"],"tarefas":[{"id":"id do catálogo","motivo":"até 15 palavras"}],"apoio":"texto de apoio ao laudo, até 180 palavras","atencao":["sinais citados que pedem avaliação médica presencial; lista vazia se não houver"]}. Entre 2 e 5 tarefas. Catálogo de exercícios (use só estes ids): ${cat}. Métricas acústicas ESTIMADAS por microfone de celular (primeiros 2 min): ${JSON.stringify(resumoAud(a))}. Cadastro: ${ctx||'sem dados'}. ${REGRAS} Não diagnostique, não invente o que não foi dito e não identifique pessoas pelo nome.`;
+  const mime=String(b.type||'audio/webm').split(';')[0],data=await cnB64(b),model=String(c.model||PROV.gemini.modelo).trim().toLowerCase().replace(/^models\//,'');
+  let ult=null;
+  for(let t=0;t<3;t++){try{
+    const r=await jfetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({generationConfig:{temperature:.2,responseMimeType:'application/json'},systemInstruction:{parts:[{text:SYS_MEDICO}]},contents:[{role:'user',parts:[{text:prompt},{inline_data:{mime_type:mime,data}}]}]})},180000);
+    const tx=r.candidates&&r.candidates[0]&&r.candidates[0].content&&r.candidates[0].content.parts&&r.candidates[0].content.parts[0].text;if(!tx)throw new Error('A IA não devolveu texto (conteúdo bloqueado ou vazio).');
+    const m=String(tx).match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:tx)}catch(e){ult=e;if(!RUIM.test(String(e.message)))break;await new Promise(r=>setTimeout(r,2500*(t+1)))}}
+  throw new Error(aiErroAmigavel(ult&&ult.message))}
+function cnRevisa(a,j,aviso){
+  const R=$('cnR'),L=x=>(x||[]).map(i=>'<li>'+esc(i)+'</li>').join('');
+  const ids=j&&Array.isArray(j.tarefas)?j.tarefas.filter(t=>t&&TAR.some(x=>x[0]===t.id)):[];
+  R.hidden=false;R.style.display='grid';
+  R.innerHTML=(j?`<div class="it"><b>O que o usuário relatou</b><ul style="margin:4px 0 0 18px">${L(j.subjetivo)||'<li>Nada claro no áudio.</li>'}</ul></div>
+  <div class="it"><b>Como alcançar</b><ul style="margin:4px 0 0 18px">${L(j.como_alcancar)}</ul></div>
+  ${(j.atencao||[]).length?`<div class="it" style="border-color:#b91c1c"><b>Atenção para você avaliar</b><ul style="margin:4px 0 0 18px">${L(j.atencao)}</ul></div>`:''}
+  <div class="it"><b>Tarefas sugeridas (desmarque o que não quiser)</b><div style="display:grid;gap:6px;margin-top:6px">${ids.length?ids.map(t=>`<label style="display:flex;gap:8px;text-transform:none;font-weight:600;align-items:flex-start"><input type="checkbox" class="cnT" value="${esc(t.id)}" checked style="width:auto;margin-top:3px"><span>${esc(TAR.find(x=>x[0]===t.id)[1])}<small style="display:block;font-weight:400">${esc(t.motivo||'')}</small></span></label>`).join(''):'<small>A IA não sugeriu tarefas. Marque as suas no laudo.</small>'}</div></div>
+  <div><label>Apoio da IA para o laudo (editável)</label><textarea id="cnA" style="min-height:120px">${esc(j.apoio||'')}</textarea></div>`
+  :`<div class="it" style="border-color:#b91c1c"><b>A IA não ouviu a consulta</b><small style="display:block">${esc(aviso)}</small></div>`)
+  +`<div class="row2"><button class="b" id="cnOk">Aprovar e ir ao laudo ▶</button><button class="b g" id="cnNo">Descartar e gravar de novo</button></div>`;
+  msg('cnM',j?'Pronto. Confira, desmarque o que não servir e aprove. Você ainda revisa e assina no laudo.':'Segue só com as medidas, se você quiser.');
+  $('cnNo').onclick=()=>{const i=AU.indexOf(a);if(i>=0)AU.splice(i,1);try{a._u&&URL.revokeObjectURL(a._u)}catch(e){}renAud();R.hidden=true;R.innerHTML='';msg('cnM','Descartado. Grave de novo quando quiser.')};
+  $('cnOk').onclick=()=>{
+    const sel=[...R.querySelectorAll('.cnT:checked')].map(i=>i.value);
+    a.res&&faixas([a]);
+    const ia=j?'APOIO DA CONSULTA (IA, sem diagnóstico; revisado pelo médico)\n'+limpaTxt($('cnA').value)+(j.observado?'\n\nOBSERVADO\n'+limpaTxt(j.observado):''):'';
+    fillLaudo([a],ia);
+    if(j&&(j.subjetivo||[]).length){$('l_obs').value='Relato do usuário na consulta (ouvido pela IA, conferido pelo médico):\n- '+j.subjetivo.join('\n- ')+($('l_obs').value?'\n\n'+$('l_obs').value:'');if(!cv('c_queixa'))$('c_queixa').value=j.subjetivo.slice(0,3).join('; ')}
+    document.querySelectorAll('#t_ex .tx').forEach(i=>i.checked=sel.includes(i.value));$('t_tit').value='Tarefas da consulta';
+    if(sel.length)$('l_ex').value=sel.map(i=>(TAR.find(x=>x[0]===i)||[0,i])[1]).join('; ');
+    show(5)}}
+function renAud(){$('aul').innerHTML=AU.length?AU.map((a,i)=>{const o=/^Outra/.test(a.tarefa||''),sel=o?'Outra':a.tarefa;
+  return `<div class="au"><div class="r"><b style="font-size:12px">Áudio ${i+1} · ${esc(a.nome)}</b><button class="b g sm" style="width:auto;padding:4px 10px" data-x="${i}">✕</button></div><audio controls src="${url(a)}"></audio>
+  <select data-t="${i}">${TAREFAS.map(t=>`<option ${t===sel?'selected':''}>${t}</option>`).join('')}</select>${o?`<input data-o="${i}" placeholder="Descreva a tarefa" value="${esc((a.tarefa||'').replace(/^Outra:?\s*/,''))}">`:''}</div>`}).join(''):'<p class="stx">Nenhum áudio ainda.</p>'}
+$('aul').addEventListener('change',e=>{const t=e.target.dataset;if(t.t!=null){AU[+t.t].tarefa=e.target.value;renAud()}});
+$('aul').addEventListener('input',e=>{const t=e.target.dataset;if(t.o!=null){const v=e.target.value.trim();AU[+t.o].tarefa=v?'Outra: '+v:'Outra'}});
+$('aul').addEventListener('click',e=>{const x=e.target.dataset&&e.target.dataset.x;if(x!=null){AU.splice(+x,1);renAud()}});
+const cv=i=>($(i).value||'').trim();
+function ctxCad(){const L=[];if(cv('c_queixa'))L.push(cv('c_queixa'));if(cv('c_dx'))L.push('Dx: '+cv('c_dx')+(cv('c_dxdata')?' ('+cv('c_dxdata')+')':''));
+  const d=[cv('c_idade')&&cv('c_idade')+' anos',cv('c_sexo'),cv('c_lat'),cv('c_esc')&&'escolaridade '+cv('c_esc')+' anos',cv('c_lingua')&&'língua: '+cv('c_lingua')].filter(Boolean).join(', ');if(d)L.push(d);
+  [['c_tempo','evento há '],['c_lesao','lesão: '],['c_trat','tratamentos: '],['c_med','medicação do dia: '],['c_estado','estado no dia: '],['c_prot','próteses: '],['c_inter','intercorrências: '],['c_cel','gravação: ']].forEach(([i,t])=>{if(cv(i))L.push(t+cv(i))});return L.join('; ').slice(0,900)}
+$('bGo').onclick=()=>{
+  if(cv('c_nome')&&!window.__CR&&!/teste\s*$/i.test(cv('c_nome')))$('c_nome').value=cv('c_nome').trim()+' TESTE';
+  if(!cv('c_nome')||!cv('c_email'))return msg('m3','Informe nome e e-mail da conta Elayon do usuário (o PDF só abre no cockpit dele se o e-mail bater).',1);
+  if(!AU.length)return msg('m3','Carregue ao menos 1 áudio da consulta.',1);
+  const sem=AU.map((a,i)=>[a,i+1]).filter(([a])=>!tarOk(a)).map(x=>x[1]);if(sem.length)return msg('m3','Informe a tarefa do(s) áudio(s) '+sem.join(', ')+'.',1);
+  if(!$('c_cons').checked)return msg('m3','Confirme que o usuário foi informado sobre o uso dos áudios e dos dados.',1);
+  msg('m3','');guiado()};
+
+/* ---------- 4 análise guiada ---------- */
+function say(t,cls){cls=cls||'ia';return new Promise(res=>{const d=document.createElement('div');d.className='bub '+cls;$('ch').appendChild(d);let i=0;const n=t.length,st=Math.max(2,Math.ceil(n/80));
+  const fim=()=>{clearInterval(tm);d.textContent=t;d.onclick=null;$('ch').scrollTop=1e9;res()};d.onclick=fim;
+  const tm=setInterval(()=>{i+=st;if(i>=n)fim();else{d.textContent=t.slice(0,i)+'▍';$('ch').scrollTop=1e9}},18)})}
+const prog=p=>{$('pb').style.width=Math.round(p*100)+'%'};
+function leitura(a){const r=a.res,c=r.crs;return `Qualidade ${(r.qual||{}).nivel||'—'}. F0 médio ${mv(r.f0)} Hz, jitter ${mv(r.jit)}%, shimmer ${mv(r.shim)} dB, HNR ${mv(r.hnr)} dB. A fala ocupa ${Math.round(r.fon*100)}% do tempo, com ${r.pausas} pausas${c?`; a mais longa tem ${c.tmax} s`:''}.`}
+function pedeObs(n,tarefa){return new Promise(res=>{$('obsL').textContent=`Sua observação sobre o áudio ${n} (${tarefa})`;$('obsBox').hidden=false;$('obsT').value='';msg('mO','');setTimeout(()=>$('obsT').focus(),50);
+  const fim=t=>{$('obsBox').hidden=true;res(t)};$('obsOk').onclick=()=>{const t=$('obsT').value.trim();if(!t)return msg('mO','Digite a observação ou toque em "Sem observação".',1);fim(t)};$('obsNo').onclick=()=>fim('')})}
+function abreAudio(a){CUR=a;mA=mB=null;$('mkT').textContent='Trecho: toque em Início e Fim durante o áudio.';$('marc').hidden=false;const au=$('aud');au.src=url(a);V.replay(a.tkm,()=>au.currentTime);V.pause(false);$('bP').textContent='⏸ Pausar gráficos';V.collapseAll(false);au.currentTime=0;au.play().catch(()=>{})}
+/* ---- guia de leitura dos gráficos: a IA instrui, o médico anota, conversa e conclui para avançar ---- */
+const ORDEM=[7,3,0,1,2,4,5,6];
+const GNOME={0:'I · Frequência e jitter',1:'II · Intensidade e shimmer',2:'III · Timbre e espectro',3:'IV · Prosódia e pausas',4:'V · Perceptivo-auditivo',5:'VI · Aerodinâmica',6:'VII · Contato glótico',7:'VIII · Ambiente e ruído'};
+const GUIA={
+ 7:{o:'Comece por aqui, antes de qualquer interpretação. Este gráfico mostra o piso de ruído do ambiente e a distância entre a voz e esse piso (SNR). Se o ruído estiver alto ou a voz fraca, jitter, shimmer e HNR perdem confiança.',p:'Decida: esta gravação é interpretável? Houve ruído de fundo, eco, vento ou o microfone longe da boca?'},
+ 3:{o:'As faixas cinzas são silêncio e a curva é o envelope da fala. Conte as pausas, compare a duração de cada uma e veja se as retomadas são regulares. O que aparece é uma hipótese de observação sobre o ritmo, nunca um achado clínico, e depende da tarefa pedida.',p:'Observe: pausas longas, irregulares ou no meio de palavras? A fala corrida combina com a tarefa?'},
+ 0:{o:'A linha é a frequência fundamental (F0), o tom da voz. Veja estabilidade, amplitude de variação e quebras. Os pontinhos em volta da linha crescem com o jitter, a irregularidade entre ciclos. Compare com o próprio usuário na calibração, não com normas.',p:'Observe: a linha oscila muito, quebra, sobe ou desce sem motivo? Está na região que o usuário mostrou na calibração?'},
+ 1:{o:'O anel respira com a intensidade e a borda treme com o shimmer, a variação de amplitude entre ciclos. Observe queda de volume no fim das frases e instabilidade na vogal sustentada.',p:'Observe: o volume cai ao longo da fala? A borda do anel fica muito irregular em trechos de vogal?'},
+ 2:{o:'As barras são o espectro. Harmônicos nítidos e separados indicam voz mais periódica; barras espalhadas e cheias indicam mais ruído na voz. A cor muda com o HNR, razão harmônicos-ruído.',p:'Observe: os picos aparecem bem definidos? Há muito preenchimento entre eles?'},
+ 4:{o:'A rosa mostra G, R, B, A e S, uma estimativa acústica inspirada no GRBAS. Ela não substitui a sua avaliação auditiva: serve para você confrontar o que ouviu com o que o sinal sugere.',p:'Pergunte-se: o que você ouviu concorda com os eixos mais altos? Em que ponto discorda?'},
+ 5:{o:'Duas ondas: o fluxo de ar estimado e o quociente de contato. É um proxy tirado do microfone, sem aerodinâmica real. Use como pista, nunca como medida de fluxo.',p:'Observe: as ondas ficam em fase e estáveis ou se descolam em trechos específicos?'},
+ 6:{o:'O degrau mostra o contato glótico estimado a partir do espectro (proxy de EGG). Valores altos e estáveis sugerem contato firme; oscilações grandes pedem atenção ao contexto da tarefa.',p:'Observe: o contato muda quando a intensidade ou o tom mudam? Isso combina com o que foi pedido ao usuário?'}};
+let CBASE={};
+function baseCal(){const M=k=>{const v=CAL.map(a=>a&&a.res&&a.res[k]&&a.res[k].m).filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};CBASE={f0:M('f0'),jit:M('jit'),shim:M('shim'),hnr:M('hnr'),db:M('db')}}
+const dlt=(v,b)=>b?(v>=b?'+':'')+Math.round((v-b)/b*100)+'% vs calibração':'';
+function valores(i,a){const r=a.res,c=r.crs||{},q=(r.qual||{}).nivel||'—',m=x=>x&&x.m!=null?x.m:null,o=[];
+  if(i===7){o.push('Qualidade '+q,'Piso '+r.piso_ruido_dbfs+' dBFS','Fala '+Math.round(r.fon*100)+'%')}
+  if(i===3){o.push(r.pausas+' pausas','Fala '+Math.round(r.fon*100)+'%');if(c.tmax!=null)o.push('Maior pausa '+c.tmax+' s');if(c.pausas_min!=null)o.push(c.pausas_min+' pausas/min')}
+  if(i===0){const f=m(r.f0),j=m(r.jit);if(f!=null)o.push('F0 '+f+' Hz ('+r.f0.min+'–'+r.f0.max+')',dlt(f,CBASE.f0));if(j!=null)o.push('Jitter '+j+'%',dlt(j,CBASE.jit))}
+  if(i===1){const d=m(r.db),h=m(r.shim);if(d!=null)o.push('Intensidade '+d+' dBFS',dlt(Math.abs(d),Math.abs(CBASE.db||0)));if(h!=null)o.push('Shimmer '+h+' dB',dlt(h,CBASE.shim))}
+  if(i===2){const h=m(r.hnr),p=m(r.cpp);if(h!=null)o.push('HNR '+h+' dB',dlt(h,CBASE.hnr));if(p!=null)o.push('CPPS '+p)}
+  if(i===4){const g=r.grbas_est||{};o.push('G '+g.G,'R '+g.R,'B '+g.B,'A '+g.A,'S '+g.S)}
+  if(i===5)o.push('Fluxo (proxy) '+r.fluxo_proxy);
+  if(i===6)o.push('Contato (proxy) '+r.contato_proxy);
+  return o.filter(Boolean)}
+async function perguntaIA(a,i,q){
+  say(q,'u');
+  if(!provLista(PROF).length)return say('A IA ainda não está configurada no seu perfil. Posso seguir só com as instruções do guia.');
+  try{const r=limpaTxt(await aiCall(PROF,`Você é auxiliar do médico na leitura do gráfico "${GNOME[i]}". Medidas deste áudio (${a.tarefa}): ${valores(i,a).join('; ')}. Referência do usuário na calibração: ${JSON.stringify(CBASE)}. Pergunta do médico: "${q}". Responda em até 4 frases curtas, em português simples, explicando o que o gráfico mostra e como interpretar. Sem diagnóstico, sem conduta, sem dizer que melhorou ou piorou: diga que a medida mudou em relação à referência. Lembre, se couber, que são estimativas acústicas de microfone de celular e que a decisão é do médico.`,[]));await say(r||'Não consegui uma resposta agora.')}
+  catch(e){await say('A IA não respondeu: '+aiErroAmigavel(e.message))}}
+function passo(a,k){return new Promise(res=>{const i=ORDEM[k];V.solo(i);
+  $('gTit').textContent=GNOME[i];$('gNum').textContent=(k+1)+' / 8';
+  $('gVal').innerHTML=valores(i,a).map(c=>`<span class="chip">${esc(c)}</span>`).join('');
+  $('gNota').value=(a.notasG&&a.notasG[i])||'';$('gAsk').value='';$('gSkip').hidden=MODO==='treino';$('gOk').parentElement.style.gridTemplateColumns=MODO==='treino'?'1fr':'';
+  say(GUIA[i].o).then(()=>say(GUIA[i].p)).then(()=>{$('gstep').hidden=false;$('gstep').scrollIntoView({behavior:'smooth',block:'nearest'})});
+  const fim=r=>{a.notasG=a.notasG||{};const t=$('gNota').value.trim();if(t)a.notasG[i]=t;$('gstep').hidden=true;res(r)};
+  $('gOk').onclick=()=>fim('ok');$('gSkip').onclick=()=>fim('skip');
+  $('gAskB').onclick=()=>{const q=$('gAsk').value.trim();if(!q)return;$('gAsk').value='';perguntaIA(a,i,q)};
+  $('gAsk').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('gAskB').click()}}})}
+
+async function guiado(){
+  show(4);$('ch').innerHTML='';$('bLaudo').hidden=true;$('marc').hidden=true;$('obsBox').hidden=true;$('gstep').hidden=true;prog(0);RC=[];renRC();REF=null;TOURS=0;AU.forEach(a=>{a.res=null;a.obs='';a.notasG={}});baseCal();
+  if(!V)V=Vibes8.mount($('grid'));show(4);
+  const nome=cv('c_nome');
+  await say(`Olá, ${DOC.nome_completo}. Vou analisar ${AU.length===1?'o áudio':'os '+AU.length+' áudios'} ${MODO==='treino'?'do treinamento':'de '+nome}. Primeiro eu meço tudo, depois leio os gráficos com você, um de cada vez. Você conclui cada passo para eu avançar.`);
+  const falhas=[];
+  for(let i=0;i<AU.length;i++){await say(`Medindo o áudio ${i+1} de ${AU.length}…`);prog((i+.5)/(AU.length+2));try{await atMede(AU[i])}catch(e){falhas.push(i+1);AU[i].falhou=e.message;await say(`Não consegui medir o áudio ${i+1}: ${e.message}.`)}}
+  const S=AU.filter(a=>a.res);
+  if(!S.length){await say('Nenhum áudio pôde ser analisado. Volte ao cadastro, troque os áudios e inicie de novo.');$('bLaudo').hidden=false;$('bLaudo').textContent='◀ Voltar ao cadastro';$('bLaudo').onclick=()=>{show(3)};return}
+  for(let i=0;i<S.length;i++){const a=S[i],n=AU.indexOf(a)+1;prog((i+1)/(S.length+2));
+    await say(`Áudio ${n}: ${a.tarefa}. Abrindo os gráficos com o áudio em repetição.`);abreAudio(a);$('aud').loop=true;
+    await say(leitura(a));
+    const tour=MODO==='real'||i===0;
+    if(tour){await say('Vamos ler os gráficos um por vez. Em cada um eu explico o que observar. Anote se quiser, converse comigo se tiver dúvida e toque em Concluir para eu seguir.');
+      let pulou=false;for(let k=0;k<8;k++){if(await passo(a,k)==='skip'){pulou=true;break}}
+      V.solo(-1);if(!pulou)TOURS++;await say(pulou?'Guia deste áudio encerrado. Os gráficos voltam para a visão geral.':'Os 8 gráficos foram lidos. Veja a visão geral.')}
+    await say('Se quiser marcar um trecho, use Início e Fim enquanto o áudio toca e toque em Marcar trecho. Depois, escreva a sua observação sobre este áudio.');
+    const t=await pedeObs(n,a.tarefa);a.obs=t;
+    if(t){await say(t,'u');await say('Registrado.')}else await say('Sem observação neste áudio. Seguindo.')}
+  try{$('aud').loop=false;$('aud').pause()}catch(e){}$('marc').hidden=true;V.solo(-1);
+  await say('Montando as faixas de referência com os áudios medidos…');prog(.9);faixas(S);
+  let ia='';try{ia=await comTempo(iaRascunho(S),240000)}catch(e){ia='';await say('Não consegui o texto de apoio da IA ('+esc(e.message||e)+'). O laudo segue sem ele.')}
+  fillLaudo(S,ia);prog(1);
+  await say('Pronto. O laudo está montado com as suas observações e anotações. Revise, ajuste e assine no próximo passo.');
+  $('bLaudo').hidden=false;$('bLaudo').textContent='Ir para o laudo ▶';$('bLaudo').onclick=()=>show(5)}
+
+/* marcação de trecho (recorte) */
+$('bP').onclick=()=>{const p=!V.isPaused();V.pause(p);const au=$('aud');p?au.pause():au.play().catch(()=>{});$('bP').textContent=p?'▶ Retomar gráficos':'⏸ Pausar gráficos'};
+const mmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0');
+function mkUp(){$('mkT').textContent='Trecho: início '+(mA==null?'—':mmt(mA))+' · fim '+(mB==null?'—':mmt(mB))}
+$('bA').onclick=()=>{mA=$('aud').currentTime;if(mB!=null&&mB<=mA)mB=null;mkUp()};$('bB').onclick=()=>{mB=$('aud').currentTime;mkUp()};
+function desenhaRec(seg,a,t0,t1,leg){
+  const W=900,H=600,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),n=seg.length,w=W/n+1;
+  x.fillStyle=HC.bg;x.fillRect(0,0,W,H);
+  seg.forEach((k,i)=>{for(let j=0;j<64;j++){const v=k.sp[j]/255;x.fillStyle=corEsp(v);x.fillRect(i/n*W,32+(63-j)*3.4,w,3.9)}});
+  x.strokeStyle=HC.f0;x.lineWidth=2;x.beginPath();let pn=false;seg.forEach((k,i)=>{if(k.voz&&k.f0){const y=32+218-218*Math.log(k.f0/60)/Math.log(8000/60);pn?x.lineTo(i/n*W,y):x.moveTo(i/n*W,y);pn=true}else pn=false});x.stroke();
+  const painel=(y0,h,t,nl)=>{x.fillStyle=HC.pan;x.fillRect(0,y0,W,h);for(let m=0;m<nl;m++){x.strokeStyle=GR[m][2];x.lineWidth=1.4;x.beginPath();seg.forEach((k,i)=>{const y=y0+h-6-k.n[m]*(h-12);i?x.lineTo(i/n*W,y):x.moveTo(i/n*W,y)});x.stroke()}x.fillStyle=HC.tx;x.font='11px sans-serif';x.fillText(t,6,y0+13)};
+  painel(256,160,'XI. Dimensões CRS (8 linhas)',8);painel(422,160,'XII. Acompanhamento IA (11 linhas)',11);
+  seg.forEach((k,i)=>{x.fillStyle=k.voz?HC.voz:HC.sil;x.fillRect(i/n*W,586,w,12)});
+  x.fillStyle='#eaf4f6';x.fillRect(0,0,W,28);x.fillStyle='#0a2a2f';x.font='bold 13px sans-serif';x.fillText(`Áudio ${AU.indexOf(a)+1} • ${mm(t0)}–${mm(t1)} (${(t1-t0).toFixed(1)} s)${leg?' • '+leg.slice(0,60):''}`,8,19);
+  x.font='11px sans-serif';x.fillText('Espectrograma 60Hz–8kHz + F0 (linha preta)',6,44);
+  const th=document.createElement('canvas');th.width=400;th.height=267;th.getContext('2d').drawImage(c,0,0,400,267);
+  return {img:c.toDataURL('image/jpeg',.82),th:th.toDataURL('image/jpeg',.6)}}
+$('bMk').onclick=()=>{const a=CUR;if(!a)return;if(RC.length>=6)return msg('mR','Limite de 6 recortes.',1);
+  if(!(mB>mA)||mA==null)return msg('mR','Marque o início e o fim (fim maior que o início).',1);
+  const seg=a.tkm.filter(k=>k.ct>=mA&&k.ct<=mB);if(seg.length<4)return msg('mR','Trecho curto demais.',1);
+  const Vv=seg.filter(k=>k.voz),m=f=>Vv.length?+(Vv.reduce((s,k)=>s+(k[f]||0),0)/Vv.length).toFixed(2):0,leg=cv('rt'),im=desenhaRec(seg,a,mA,mB,leg);
+  RC.push({id:Date.now(),a:AU.indexOf(a)+1,nome:a.nome||'',t0:+mA.toFixed(1),t1:+mB.toFixed(1),txt:leg,met:{f0:Math.round(m('f0')),db:m('db'),jit:m('jit'),shim:m('shim'),hnr:m('hnr')},...im});
+  $('rt').value='';mA=mB=null;mkUp();renRC();msg('mR',`✅ Trecho ${RC.length}/6 marcado e guardado para o laudo.`)};
+function renRC(){$('rcs').innerHTML=RC.map((r,i)=>`<div class="rc"><img src="${r.th}"><div class="r" style="display:flex;justify-content:space-between;align-items:center"><span>Áudio ${r.a} · ${mmt(r.t0)}–${mmt(r.t1)}${r.txt?' · '+esc(r.txt):''}</span><button class="b g sm" style="width:auto;padding:3px 9px" data-d="${i}">✕</button></div></div>`).join('')}
+$('rcs').addEventListener('click',e=>{const d=e.target.dataset&&e.target.dataset.d;if(d!=null){RC.splice(+d,1);renRC()}});
+
+/* faixas (mesma regra do piloto) */
+const mediana=a=>{const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+function envelope(S,k){const E=S.map(a=>a.res[k]).filter(e=>e&&e.m!=null);if(!E.length)return null;return{lo:Math.min(...E.map(e=>Math.max(e.min,e.m-e.dp))),hi:Math.max(...E.map(e=>Math.min(e.max,e.m+e.dp))),med:mediana(E.map(e=>e.m))}}
+function envCrs(S,f){const v=S.map(a=>a.res.crs&&f(a.res.crs)).filter(x=>x!=null&&isFinite(x));return v.length?{lo:Math.min(...v),hi:Math.max(...v),med:mediana(v)}:null}
+function faixas(S){const f0=envelope(S,'f0');if(!f0){REF=null;return}
+  const hn=envelope(S,'hnr'),jt=envelope(S,'jit'),sh=envelope(S,'shim');
+  REF={n:S.length,f0,hnr:hn,jit:jt,shim:sh,pm:envCrs(S,c=>c.pausas_min),ptr:envCrs(S,c=>c.ptr),mu:envCrs(S,c=>c.mu)};
+  $('f1').value=Math.max(50,Math.floor(f0.lo));$('f2').value=Math.min(600,Math.ceil(f0.hi));
+  $('jt').value=jt&&isFinite(jt.hi)?Math.max(0.1,Math.ceil(jt.hi*10)/10).toFixed(1):'1.0';$('sh').value=sh&&isFinite(sh.hi)?Math.max(0.1,Math.ceil(sh.hi*10)/10).toFixed(1):'0.4';$('hn').value=hn?(Math.floor(hn.lo*10)/10).toFixed(1):'10';
+  $('ps').value=Math.max(...S.map(a=>a.res.pausas))}
+function refPayload(){const R0=REF||{n:0},o={n:R0.n||0},f1=+$('f1').value,f2=+$('f2').value,hn=+$('hn').value;
+  o.f0={lo:f1,hi:f2,med:R0.f0?+R0.f0.med.toFixed(1):null};
+  if(R0.hnr)o.hnr={lo:hn,hi:Math.max(hn+1,+R0.hnr.hi.toFixed(1)),med:+R0.hnr.med.toFixed(1)};
+  [['pm','pm'],['ptr','ptr'],['mu','mu']].forEach(([a,b])=>{if(R0[a])o[b]={lo:+R0[a].lo.toFixed(2),hi:+R0[a].hi.toFixed(2),med:+R0[a].med.toFixed(2)}});return o}
+
+/* apoio de IA: laudo completo em etapas curtas (sempre sai texto, mesmo se a IA falhar) */
+const comTempo=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error('tempo esgotado')),ms))]);
+const med=(x,u)=>x&&x.m!=null?x.m+(u?' '+u:''):'—';
+function resumoAud(a){const r=a.res||{},c=r.crs||{};return {audio:AU.indexOf(a)+1,tarefa:a.tarefa,qualidade:(r.qual||{}).nivel||'—',dur_s:r.dur,fala_pct:r.fon!=null?Math.round(r.fon*100):null,f0_hz:med(r.f0),jitter_pct:med(r.jit),shimmer_db:med(r.shim),hnr_db:med(r.hnr),pausas:c.pausas,pausas_min:c.pausas_min,ptr:c.ptr,observacao_do_medico:a.obs||''}}
+function baseLocal(S){const L=S.map(a=>{const o=resumoAud(a);return `ÁUDIO ${o.audio} (${o.tarefa}): qualidade ${o.qualidade}; duração ${o.dur_s} s; fala detectada ${o.fala_pct}%. Medidas estimadas: F0 ${o.f0_hz} Hz, jitter ${o.jitter_pct} %, shimmer ${o.shimmer_db} dB, HNR ${o.hnr_db} dB${o.pausas!=null?`; pausas ${o.pausas}${o.pausas_min!=null?' ('+o.pausas_min+'/min)':''}`:''}.`});
+  return {por:L,fim:'PONTOS PARA O MÉDICO AVALIAR\n1. Conferir a qualidade de cada áudio antes de interpretar as medidas.\n2. Comparar as medidas com a calibração do próprio usuário, não com normas.\n3. Tarefas diferentes não são comparáveis entre si.\n4. Os valores são estimativas acústicas de microfone de celular; a conclusão é do médico.'}}
+const REGRAS='Regras: separe MEDIDA, INTERPRETAÇÃO e LIMITAÇÃO; nunca diga que o paciente melhorou ou piorou, diga que a medida mudou em relação à referência; sem diagnóstico, sem conduta, sem nomes de doenças, sem números de corte; português simples, texto corrido, SEM markdown.';
+async function iaRascunho(S){
+  const base=baseLocal(S);
+  if(!provLista(PROF).length){await say('A IA ainda não está configurada no seu perfil, então monto o texto de apoio só com as medidas. A conclusão clínica é sempre sua.');return 'QUALIDADE E MEDIDAS (montado só com as medidas)\n'+base.por.join('\n')+'\n\n'+base.fim}
+  const cal=CAL.map((a,i)=>({etapa:ETN[i],f0:mv(a.res.f0),fon:a.res.fon}));
+  await say('Pedindo à IA o apoio de cada áudio, um por vez (rápido). Se algum falhar, uso as medidas no lugar.');
+  const partes=[];let falhou=0;
+  for(let k=0;k<S.length;k++){const a=S[k],o=resumoAud(a);prog(.9+.08*k/S.length);
+    try{const t=limpaTxt(await comTempo(aiCall(PROF,`Calibração inicial do usuário: ${JSON.stringify(cal)}. Áudio ${o.audio} da consulta (tarefa: ${o.tarefa}), métricas acústicas ESTIMADAS por microfone de celular: ${JSON.stringify(o)}. Observação do médico: "${a.obs||'sem observação'}". Escreva em até 70 palavras o apoio a este áudio. ${REGRAS}`,[]),45000));
+      partes.push(`ÁUDIO ${o.audio} (${o.tarefa})\n${t}`)}
+    catch(e){falhou++;partes.push(base.por[k]+' (texto automático: a IA não respondeu neste áudio)');if(/quota|429|exhausted|esgotada/i.test(String(e.message))){for(let j=k+1;j<S.length;j++)partes.push(base.por[j]);break}}}
+  let fim=base.fim;
+  if(falhou<S.length){try{fim='PONTOS PARA O MÉDICO AVALIAR\n'+limpaTxt(await comTempo(aiCall(PROF,`Resumos por áudio desta consulta: ${partes.join(' | ').slice(0,3500)}. Observações do médico: ${S.map(a=>a.obs).filter(Boolean).join(' / ')||'nenhuma'}. Liste até 4 pontos curtos para o médico avaliar. ${REGRAS}`,[]),45000))}catch(e){}}
+  if(falhou)await say(`A IA respondeu em ${S.length-falhou} de ${S.length} áudios; o restante entrou com as medidas. Você pode pedir de novo na tela do laudo.`);
+  let sint='';
+  if(CAMS.length&&cam()==='crs'){const ant=CAMS.map(camTxt).join('\n');
+    try{sint='\n\nSÍNTESE DAS CAMADAS (Fono, Neuro e CRS)\n'+limpaTxt(await comTempo(aiCall(PROF,`Você é o último olhar, a camada CRS (ritmo e silêncio). Camadas anteriores do mesmo usuário: ${ant.slice(0,5000)}. Esta camada, resumo por áudio: ${partes.join(' | ').slice(0,2500)}. Escreva em até 160 palavras uma síntese integrada: onde os olhares convergem, onde divergem e o que observar no acompanhamento. Sem diagnóstico. ${REGRAS}`,[]),50000))}
+    catch(e){sint='\n\nCAMADAS ANTERIORES (a IA não respondeu; leitura direta)\n'+ant}}
+  return partes.join('\n\n')+'\n\n'+fim+sint}
+function fillLaudo(S,ia){
+  const _o=(CAMS.length?'Camadas anteriores deste usuário:\n'+CAMS.map(c=>'- '+camTxt(c)).join('\n')+'\n\n':'');
+  $('l_obs').value=S.map(a=>{const n=AU.indexOf(a)+1,g=Object.entries(a.notasG||{}).map(([k,v])=>`  - ${GNOME[k]}: ${v}`).join('\n');return (a.obs?`Áudio ${n} (${a.tarefa}): ${a.obs}`:'')+(g?`\nAnotações nos gráficos do áudio ${n}:\n${g}`:'')}).filter(x=>x.trim()).join('\n');$('l_ia').value=ia||'';if(_o)$('l_obs').value=_o+$('l_obs').value;
+  $('l_ex').value='Vogal sustentada /a/ 5 s; contagem 1–10; frase curta';
+  if(PRE){$('l_ia').value=($('l_ia').value?$('l_ia').value+'\n\n':'')+'APOIO DA SESSÃO (IA, conferido pelo médico)\n'+limpaTxt(PRE.apoio||'');if(PRE.relato.length)$('l_obs').value='Relato do usuário na sessão (ouvido pela IA, conferido pelo médico):\n- '+PRE.relato.join('\n- ')+($('l_obs').value?'\n\n'+$('l_obs').value:'');document.querySelectorAll('#t_ex .tx').forEach(i=>i.checked=(PRE.tarefas||[]).includes(i.value));$('l_ex').value=(PRE.tarefas||[]).map(i=>(TAR.find(x=>x[0]===i)||[0,i])[1]).join('; ')||$('l_ex').value}
+  $('resumo').innerHTML=`<b>${esc(cv('c_nome'))}</b> · ${S.length} áudio(s) analisado(s) · ${RC.length} trecho(s) marcado(s) · calibração inicial de 3 áudios incluída.`}
+
+/* ---------- 5 assinatura e PDF ---------- */
+const sg=$('sg'),sc=sg.getContext('2d');let pen=false,ink=false,hab=false,lx=0,ly=0;
+sc.strokeStyle='#000';sc.fillStyle='#000';sc.lineWidth=3.4;sc.lineCap='round';sc.lineJoin='round';
+const pt=e=>{const r=sg.getBoundingClientRect();return [(e.clientX-r.left)*sg.width/r.width,(e.clientY-r.top)*sg.height/r.height]};
+sg.addEventListener('pointerdown',e=>{if(!hab)return;pen=true;ink=true;[lx,ly]=pt(e);sc.beginPath();sc.arc(lx,ly,1.7,0,6.3);sc.fill();try{sg.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+sg.addEventListener('pointermove',e=>{if(!pen)return;const [x,y]=pt(e);sc.beginPath();sc.moveTo(lx,ly);sc.lineTo(x,y);sc.stroke();lx=x;ly=y;e.preventDefault()});
+['pointerup','pointercancel','pointerleave'].forEach(t=>sg.addEventListener(t,()=>{pen=false}));
+$('bH').onclick=()=>{hab=!hab;sg.classList.toggle('on',hab);$('bH').textContent=hab?'✅ Pincel ativo (tinta preta)':'🖌️ Habilitar pincel'};
+const limpaAss=()=>{sc.clearRect(0,0,sg.width,sg.height);ink=false};$('bL').onclick=limpaAss;
+$('bUs').onclick=()=>{const s=localStorage.getItem('pil_ass_'+U.id);if(!s)return msg('m5','Nenhuma assinatura salva ainda.',1);const im=new Image();im.onload=()=>{sc.clearRect(0,0,sg.width,sg.height);sc.drawImage(im,0,0);ink=true;msg('m5','Assinatura salva aplicada.')};im.src=s};
+function assPNG(){const w=sg.width,h=sg.height,d=sc.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<x0)return null;const W=x1-x0+1,H=y1-y0+1,c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(sg,x0,y0,W,H,0,0,W,H);return {url:c.toDataURL('image/png'),w:W,h:H}}
+const TAR=[['vogal','Vogal sustentada "aaa"'],['deslize','Deslize grave-agudo'],['vogais','Vogais a, e, i, o, u'],['pataka','Pa-ta-ka'],['leitura','Leitura em voz alta'],['contagem','Contagem, dias e meses'],['espontanea','Fala espontânea (30 s)'],['livre','Falar livremente']];
+(function(){const b=document.getElementById('t_ex');if(b)b.innerHTML=TAR.map(t=>'<label style="display:flex;gap:8px;text-transform:none;font-weight:600;align-items:center"><input type="checkbox" class="tx" value="'+t[0]+'" style="width:auto"> '+t[1]+'</label>').join('')})();
+const tarefasLaudo=()=>{const ids=[...document.querySelectorAll('#t_ex .tx:checked')].map(i=>i.value);return ids.length?{titulo:($('t_tit').value||'Tarefas da consulta').trim().slice(0,120),ids,nomes:ids.map(i=>(TAR.find(t=>t[0]===i)||[0,i])[1]),dias:Math.max(1,Math.min(60,+$('t_dias').value||3)),orientacao:cv('l_ex')}:null};
+const codTar=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint8Array(8));for(let i=0;i<8;i++)c+=A[r[i]%A.length];return 'ESH-'+c};
+function pdf(o,S,ass,payload,rcs){
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'pt',format:'a4'}),L=40,Wd=515;let y=95;
+  d.setProperties({title:'Laudo Elayon Health',author:o.piloto.nome,subject:'ELAYONHEALTH['+payload+']'});
+  const need=h=>{if(y+h>800){d.addPage();y=50}};
+  const H=t=>{need(34);y+=4;d.setFont('helvetica','bold');d.setFontSize(11);d.setTextColor(42,157,143);d.text(t,L,y);y+=15};
+  const T=t=>{d.setFont('helvetica','normal');d.setFontSize(9.5);d.setTextColor(20,40,45);for(const ln of d.splitTextToSize(String(t||'-'),Wd)){need(13);d.text(ln,L,y);y+=12.5}y+=4};
+  d.setFillColor(10,42,47);d.rect(0,0,595,70,'F');d.setTextColor(255,255,255);d.setFont('helvetica','bold');d.setFontSize(16);d.text('Elayon Health  |  Laudo de Escuta Vocal (CRS)',L,38);d.setFont('helvetica','normal');d.setFontSize(9);d.text('Emitido em '+new Date(o.emitido).toLocaleString('pt-BR'),L,55);if(o.treino){d.setTextColor(255,225,120);d.setFont('helvetica','bold');d.text('DOCUMENTO DE TREINAMENTO - sem validade clinica',L,66)}
+  H('Identificação');T(`Paciente: ${o.paciente.nome} (${o.paciente.email})\nContexto: ${o.paciente.contexto||'-'}\nProfissional: ${o.piloto.nome} - ${o.piloto.crm} - ${o.piloto.esp}`);
+  if(o.calibracao&&o.calibracao.length){H('Calibração inicial do usuário (3 áudios desta sessão)');o.calibracao.forEach(c=>T(`${c.etapa}: ${c.dur}s - ${c.curto?'voz detectada (áudio curto)':`F0 ${c.f0} Hz - jitter ${c.jit}% - shimmer ${c.shim} dB - HNR ${c.hnr} dB - fonação ${Math.round((c.fon||0)*100)}%`}`))}
+  H('Sessões analisadas');S.forEach(s=>T(`Áudio ${s.n} (${new Date(s.ts).toLocaleString('pt-BR')}) - ${s.dur}s - F0 ${s.f0} Hz - jitter ${s.jit}% - shimmer ${s.shim} dB - HNR ${s.hnr} dB - fonação ${Math.round((s.fon||0)*100)}% - pausas ${s.pausas}`));
+  if(S.some(s=>s.crs)){H('CRS temporal (indicadores de ritmo de pausas; descritivos, sem validação clínica)');S.forEach(s=>{const c=s.crs;T(`Áudio ${s.n} - tarefa: ${s.tarefa||'não informada'} - qualidade: ${s.qual||'-'}${c?` - tempo ${c.tempo}s - fala ${Math.round(c.ptr*100)}% - ${c.pausas} pausas (${c.pm}/min) - média ${c.mu}s (dp ${c.sd}) - maior ${c.tmax}s - entropia ${c.H==null?'-':c.H} - micro/curta/média/longa ${c.fx.micro}/${c.fx.curta}/${c.fx.media}/${c.fx.longa}`:' - indisponível'}`)})}
+  if(o.notas.length){H('Marcações do médico durante a escuta');o.notas.forEach(n=>T(`Áudio ${n.a} em ${mm(n.t)}: ${n.txt} (F0 ${n.f0} Hz, ${n.db} dB)`))}
+  if(o.ia){H('Diagnóstico temporal auxiliar de contexto (apoio de IA, incluído sob responsabilidade do médico)');T(o.ia)}
+  H('Observações clínicas / pré-diagnóstico de avaliação');T(o.laudo.obs);T(`Severidade (0-10): ${o.laudo.sev}   Conduta: ${o.laudo.conduta}`);
+  const p=o.params;H('Faixas de autoexame (definidas pelo médico)');T(`F0 ${p.f0min}-${p.f0max} Hz; jitter até ${p.jitmax}%; shimmer até ${p.shimmax} dB; HNR a partir de ${p.hnrmin} dB; pausas até ${p.pausasmax}; modo ${o.modo}.`);
+  H('Exercícios para o Vibes 8');T(o.exercicios);
+  if(o.tarefas){H('Tarefas do paciente (seguem com este laudo)');T(o.tarefas.titulo+'\n'+o.tarefas.nomes.map((n,i)=>(i+1)+'. '+n).join('\n')+'\nPrazo: '+o.tarefas.dias+' dia(s) após a liberação pela clínica.')}
+  if(rcs.length){H('Ocorrências marcadas (recortes de gráfico, imagens a seguir)');rcs.forEach((r,i)=>T(`${i+1}) Áudio ${r.a} de ${r.t0}s a ${r.t1}s${r.txt?' - '+r.txt:''} (F0 ${r.met.f0} Hz, jitter ${r.met.jit}%, shimmer ${r.met.shim} dB, HNR ${r.met.hnr} dB)`))}
+  for(let i=0;i<rcs.length;i+=2){d.addPage();d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(20,40,45);rcs.slice(i,i+2).forEach((r,j)=>{const yy=40+j*400;d.text(`Recorte ${i+j+1} - Áudio ${r.a} - ${r.t0}s a ${r.t1}s${r.txt?' - '+r.txt.slice(0,70):''}`,L,yy);d.addImage(r.img,'JPEG',L,yy+8,Wd,343)})}
+  const SI=S.filter(s=>s.img);for(let i=0;i<SI.length;i+=2){d.addPage();d.setFont('helvetica','bold');d.setFontSize(11);d.setTextColor(20,40,45);SI.slice(i,i+2).forEach((s,j)=>{const yy=40+j*390;d.text(`Espectroide - Áudio ${s.n} - ${new Date(s.ts).toLocaleString('pt-BR')}`,L,yy);d.addImage(s.img,'JPEG',L,yy+8,Wd,309)})}
+  d.addPage();d.setDrawColor(10,42,47);d.setLineWidth(3);d.rect(30,30,535,782);d.setTextColor(10,42,47);d.setFont('helvetica','bold');d.setFontSize(22);d.text('CERTIFICADO DE CALIBRAÇÃO',297,130,{align:'center'});d.text('ELAYON HEALTH',297,162,{align:'center'});
+  d.setFont('helvetica','normal');d.setFontSize(12);d.text(d.splitTextToSize(`Certifica-se que ${o.paciente.nome} concluiu a avaliação vocal Elayon Health, com faixas de autoexame definidas e assinadas pelo profissional responsável. Carregue este PDF no cockpit Elayon Vibes 8 (aba Conteúdo) para ativar a camada Health.`,420),297,215,{align:'center'});
+  d.setFontSize(8);d.setTextColor(90,110,115);d.text(d.splitTextToSize('Fontes de referência no sistema: '+o.fontes.join(', ')+'. Em caso de piora súbita da fala, fraqueza num lado do corpo, boca torta ou confusão, ligue 192 (SAMU). Valores são estimativas acústicas obtidas por microfone de celular. O Elayon Health é um termômetro de sinais vocais e não emite diagnóstico; a interpretação clínica é de responsabilidade do médico signatário.',470),297,320,{align:'center'});
+  d.setDrawColor(0,0,0);d.setLineWidth(.8);d.line(150,560,445,560);
+  let yy=580;const li=(t,b,sz)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(sz||10);d.setTextColor(10,42,47);d.text(t,297,yy,{align:'center'});yy+=b?16:14};
+  li(o.piloto.nome,1,13);li(`${o.piloto.crm}  |  ${o.piloto.esp}`);if(o.piloto.inst)li(o.piloto.inst);if(o.piloto.tel)li('WhatsApp profissional: '+o.piloto.tel);li('Conta Elayon: '+o.piloto.email);
+  li('Assinado eletronicamente em '+new Date(o.emitido).toLocaleString('pt-BR'),0,9);li('Integridade (SHA-256): '+o.hash.slice(0,32)+'...',0,8);
+  const k=Math.min(230/ass.w,90/ass.h),aw=ass.w*k,ah=ass.h*k;d.addImage(ass.url,'PNG',297-aw/2,568-ah,aw,ah);
+  {const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(7.5);d.setTextColor(185,28,28);d.text('TESTE · ferramenta em validação · apoio à avaliação do profissional, sem valor diagnóstico',297,830,{align:'center'});d.setTextColor(0)}}
+  return d.output('blob')}
+$('bAss').onclick=async()=>{
+  const S=AU.filter(a=>a.res),ob=cv('l_obs');
+  if(!S.length)return msg('m5','Nenhum áudio analisado.',1);if(!ob)return msg('m5','Escreva as observações clínicas: o laudo sai com o seu texto.',1);
+  if(['f1','f2','jt','sh','hn','ps'].some(i=>$(i).value===''))return msg('m5','Preencha as faixas de autoexame.',1);
+  if(!(+$('f1').value>=50&&+$('f2').value<=600&&+$('f1').value<+$('f2').value))return msg('m5','F0 inconsistente: o mínimo deve ser menor que o máximo, entre 50 e 600 Hz.',1);
+  if(+$('jt').value<=0||+$('sh').value<=0||+$('hn').value<0||+$('ps').value<0)return msg('m5','Confira as faixas de autoexame: '+[+$('jt').value<=0?'jitter':'',+$('sh').value<=0?'shimmer':'',+$('hn').value<0?'HNR':'',+$('ps').value<0?'pausas':''].filter(Boolean).join(', ')+' precisa ser maior que zero. Abra "Faixas de autoexame" e ajuste.',1);
+  if(!ink)return msg('m5','Habilite o pincel e assine no quadro.',1);if(!$('ok').checked)return msg('m5','Confirme a responsabilidade clínica.',1);
+  const ass=assPNG();if(!ass)return msg('m5','Assinatura vazia.',1);try{localStorage.setItem('pil_ass_'+U.id,sg.toDataURL('image/png'))}catch(e){}
+  msg('m5','⏳ gerando PDF…');$('bAss').disabled=true;
+  try{
+    const iaT=cv('l_ia'),ia=(iaT&&ob.includes(iaT.slice(0,60)))?'':iaT.slice(0,2000);
+    const sess=S.map(a=>({n:AU.indexOf(a)+1,tarefa:a.tarefa||'',qual:(a.res.qual||{}).nivel||'',crs:a.res.crs?{tempo:a.res.crs.tempo,ptr:a.res.crs.ptr,pausas:a.res.crs.pausas,pm:a.res.crs.pausas_min,mu:a.res.crs.mu,sd:a.res.crs.sd,H:a.res.crs.H,tmax:a.res.crs.tmax,fx:a.res.crs.faixas}:null,ts:a.ts,perg:a.nome||'',dur:a.res.dur,f0:mv(a.res.f0),db:mv(a.res.db),jit:mv(a.res.jit),shim:mv(a.res.shim),hnr:mv(a.res.hnr),cpp:mv(a.res.cpp),fon:a.res.fon,pausas:a.res.pausas}));
+    const corpo={v:2,treino:MODO==='treino',emitido:new Date().toISOString(),piloto:{nome:DOC.nome_completo,crm:DOC.crm_crfa_crp,esp:DOC.especialidade,inst:DOC.instituicao||'',tel:DOC.telefone||'',email:U.email},paciente:{nome:cv('c_nome'),email:cv('c_email').toLowerCase(),contexto:ctxCad()},
+      laudo:{obs:ob,sev:+$('l_sev').value,conduta:cv('l_cd')},params:{f0min:+$('f1').value,f0max:+$('f2').value,jitmax:+$('jt').value,shimmax:+$('sh').value,hnrmin:+$('hn').value,pausasmax:+$('ps').value},modo:'periódico',exercicios:cv('l_ex'),tarefas:tarefasLaudo(),sintese:'',ia,
+      recortes:RC.map(r=>({a:r.a,nome:r.nome,t0:r.t0,t1:r.t1,txt:r.txt,met:r.met,img:r.th})),ref:refPayload(),instrumentos:[],fontes:['Elayon CRS temporal (método próprio)','Calibração inicial Elayon (3 áudios)'],
+      calibracao:CAL.map((a,i)=>({etapa:ETN[i],dur:a.res.dur,curto:!!a.res.curto,f0:mv(a.res.f0),jit:mv(a.res.jit),shim:mv(a.res.shim),hnr:mv(a.res.hnr),fon:a.res.fon})),sessoes:sess,
+      notas:RC.map(r=>({a:r.a,t:r.t0,txt:r.txt||'trecho marcado',f0:r.met.f0,db:r.met.db})).slice(0,20)};
+    const obj={...corpo,hash:await sha(JSON.stringify(corpo))};
+    const blob=pdf(obj,sess.map((s,i)=>({...s,img:S[i].img})),ass,btoa(unescape(encodeURIComponent(JSON.stringify(obj)))),RC);
+    ULT={hash:obj.hash,blob,nome:(n=>{const p=String(n||'').replace(/\bTESTE\b/gi,'').trim().split(/\s+/).filter(Boolean),i=p.map(w=>w[0]).join('').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)||'ID';return `laudo-${i}-${new Date().toISOString().slice(0,10)}-TESTE.pdf`})(corpo.paciente.nome),urlp:URL.createObjectURL(blob),ok:{env:false}};
+    msg('m5','');entrega()}catch(e){msg('m5','❌ '+(e.message||e),1)}finally{$('bAss').disabled=false}};
+
+/* ---------- 6 entrega ---------- */
+function entrega(){show(6);$('pv').src=ULT.urlp;$('bAb').href=ULT.urlp;
+  const tr=MODO==='treino';$('s6tr').hidden=!tr;$('bEnv').hidden=tr;$('s6t').textContent=tr?'📄 PDF do treinamento':'📄 Laudo pronto';
+  $('s6p').textContent=tr?'Este PDF é só do treino: sem validade clínica e sem envio.':'Toque em Habilitar. O laudo e as tarefas ficam prontos e você manda o link pelo WhatsApp. Ele abre, cria a conta com o e-mail do cadastro e já encontra a IA configurada para ligar o microfone.';
+  const psi=!tr&&DOC.especialidade==='Psicologia';if(!tr&&cam()!=='crs'){$('bEnv').textContent='💾 Registrar a minha camada ('+CAMN[cam()]+') e encaminhar';$('s6p').textContent='Sua camada fica guardada, com o PDF assinado. O próximo olhar abre o Atender, digita o mesmo e-mail do usuário e vê o seu laudo, que entra na síntese. A entrega ao usuário é só da camada final.'}
+  if(psi){$('bEnv').hidden=true;$('s6p').innerHTML='Psicologia segue pelo <b>PsyQ</b>, ferramenta própria que exige contexto semântico de texto e está em breve. Este PDF fica com você. <a href="psyq.html" style="color:var(--a);font-weight:800">Ver o PsyQ</a>'}
+  if(tr)aprova();tl()}
+function tl(){const tr=MODO==='treino',i=tr?[['Você leu os gráficos com a IA',TOURS>0],['Assinou e gerou o PDF',1],['Treinamento aprovado',APR]]:[['Médico assinou o laudo',1],['PDF gerado, com certificado e integridade (SHA-256)',1],[cam()==='crs'?'Ferramenta do usuário habilitada':'Camada '+CAMN[cam()]+' registrada',ULT.ok.env],...(cam()==='crs'?[['Link de acesso enviado pelo WhatsApp',ULT.ok.wa||0]]:[])];
+  $('tl').innerHTML=i.map(([t,o])=>`<div class="${o?'ok':''}">${o?'✔':'○'} ${t}</div>`).join('')}
+let APR=false,CAMS=[];
+const cam=()=>($('c_cam')||{}).value||'crs',CAMN={fono:'Fono',neuro:'Neuro',crs:'CRS'};
+function camTxt(c){const ss=(c.sessoes||[]).map(x=>`${x.tarefa||'áudio'}: f0 ${x.f0||'—'} Hz, jitter ${x.jit||'—'}%, shimmer ${x.shim||'—'} dB, HNR ${x.hnr||'—'}`).join('; ');return `${CAMN[c.camada]||c.camada} (${c.piloto}${c.registro?', '+c.registro:''}): conduta ${c.conduta||'—'}. Observações: ${(c.obs||'—').slice(0,900)}${ss?'. Medidas: '+ss:''}`}
+async function camBusca(){const em=cv('c_email').toLowerCase();CAMS=[];$('camBox').hidden=true;if(!em)return;try{const {data}=await sb.rpc('piloto_camadas',{p_email:em});CAMS=data||[]}catch(e){CAMS=[]}
+  if(CAMS.length){$('camBox').hidden=false;$('camBox').innerHTML='<b>Olhares anteriores deste usuário ('+CAMS.length+'):</b><br>'+CAMS.map(c=>'• '+esc(CAMN[c.camada]||c.camada)+' · '+esc(c.piloto)+' · '+new Date(c.quando).toLocaleDateString('pt-BR')+(c.conduta?' · '+esc(c.conduta):'')).join('<br>')+'<br>Eles entram na sua análise e no laudo.'}}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='c_email')camBusca()});
+document.addEventListener('DOMContentLoaded',()=>{});
+
+async function aprova(){if(TOURS<1){msg('m6a','Para aprovar, leia os 8 gráficos de um áudio até o fim.',1);return}
+  APR=true;try{localStorage.setItem('medico_ok_'+U.id,String(Date.now()))}catch(e){}
+  try{await sb.from('profiles').update({medico_aprovado_em:new Date().toISOString()}).eq('id',U.id)}catch(e){}
+  msg('m6a','✅ Aprovado. O cockpit real está liberado.');tl()}
+document.addEventListener('click',e=>{const g=e.target.dataset&&e.target.dataset.go;if(g)show(+g)});
+$('bDl').onclick=()=>{dl(ULT.blob,ULT.nome);if(MODO==='real'){ULT.ok.env=ULT.ok.env||false}tl()};
+$('bShare').onclick=async()=>{const f=new File([ULT.blob],ULT.nome,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Laudo Elayon Health',text:'Laudo Elayon Health de '+cv('c_nome')});msg('m6','')}catch(e){}}
+  else{dl(ULT.blob,ULT.nome);msg('m6','Este aparelho não abre o menu de compartilhar: o PDF foi baixado.')}};
+
+function cvBox(r){const b=$('cvBox');b.style.display='grid';
+  if(r.ja_tem_conta){b.innerHTML='<div class="it"><b>'+esc(r.nome)+' já está vinculado a você.</b><small>O laudo e as tarefas chegam sozinhos no app dele. Peça que toque em Verificar atualização.</small></div>';return}
+  const lk=location.origin+'/app-usuario.html?c='+r.codigo+'&e='+encodeURIComponent(r.email||'')+'&n='+encodeURIComponent(r.nome||''),tx=`Olá, ${r.nome}. Aqui é ${DOC.nome_completo}. Preparei o seu acompanhamento no Elayon Health. Abra ${lk}, crie a conta com o e-mail ${r.email} e confirme os seus dados. Depois é só ligar o microfone: o laudo, as tarefas e a IA já estão prontos. O convite vale por 7 dias.`;
+  let n=String(r.whatsapp||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;
+  ULT.ok.wa=1;tl();b.innerHTML=`<div class="it"><b>Link de acesso de ${esc(r.nome)}</b><div style="font-size:20px;font-weight:800;letter-spacing:2px;margin:6px 0">${esc(r.codigo)}</div><small>Ele deve entrar com o e-mail ${esc(r.email)}.</small><a class="b" style="margin-top:8px" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(tx)}">📲 Enviar o link pelo WhatsApp</a><button class="b g" id="cvCp" style="margin-top:6px">Copiar a mensagem</button></div>`;
+  $('cvCp').onclick=()=>{try{navigator.clipboard.writeText(tx);msg('m6','Mensagem copiada.')}catch(e){}}}
+$('bEnv').onclick=async()=>{
+  if(!cv('c_nome')||!cv('c_email'))return msg('m6','Falta o nome e o e-mail do usuário (volte ao cadastro). O e-mail é o da conta que ele vai criar.',1);
+  $('bEnv').disabled=true;msg('m6','⏳ habilitando…');
+  if(!CLIN){try{await sb.rpc('piloto_entrar')}catch(e){}await vinculos()}
+  if(!CLIN){$('bEnv').disabled=false;return msg('m6','Não achei a clínica do sistema. Entre no Advanced e abra a aba Clínica uma vez; depois toque aqui de novo.',1)}
+  try{const path=`${CLIN.clinica_id}/${U.id}_${Date.now()}.pdf`;
+    const up=await sb.storage.from('laudos').upload(path,ULT.blob,{contentType:'application/pdf'});if(up.error)throw up.error;
+    const S=AU.filter(a=>a.res);
+    const meta={audios:S.length,tarefas:S.map(a=>a.tarefa),recortes:RC.length,severidade:+$('l_sev').value,especialidade:DOC.especialidade,calibrado:true,qualidade:S.map(a=>(a.res.qual||{}).nivel||''),f0_med:S[0]&&S[0].res.f0?S[0].res.f0.m:null};
+    const resultados={ref:refPayload(),params:{f0min:+$('f1').value,f0max:+$('f2').value,jitmax:+$('jt').value,shimmax:+$('sh').value,hnrmin:+$('hn').value,pausasmax:+$('ps').value},
+      calibracao:CAL.map((a,i)=>({etapa:ETN[i],f0:mv(a.res.f0),jit:mv(a.res.jit),shim:mv(a.res.shim),hnr:mv(a.res.hnr),fon:a.res.fon})),
+      sessoes:S.map(a=>({n:AU.indexOf(a)+1,tarefa:a.tarefa,qual:(a.res.qual||{}).nivel||'',dur:a.res.dur,f0:mv(a.res.f0),jit:mv(a.res.jit),shim:mv(a.res.shim),hnr:mv(a.res.hnr),db:mv(a.res.db),pausas:a.res.pausas,fon:a.res.fon,obs:a.obs||''})),
+      conduta:cv('l_cd'),obs:cv('l_obs').slice(0,1500)};
+    const ins=await sb.from('laudos_enviados').insert({resultados,clinica_id:CLIN.clinica_id,medico_id:U.id,medico_nome:DOC.nome_completo,medico_registro:DOC.crm_crfa_crp,paciente_nome:cv('c_nome'),paciente_email:cv('c_email').toLowerCase(),pdf_path:path,hash:ULT.hash,meta:Object.assign({camada:cam()},meta),camada:cam()}).select('id').single();
+    if(ins.error)throw ins.error;
+    if(cam()!=='crs'){ULT.ok.env=true;tl();msg('m6','✅ Camada '+CAMN[cam()]+' registrada. Avise o próximo piloto: ele abre o Atender e digita o e-mail '+cv('c_email').toLowerCase()+'.');return}
+    const TL=tarefasLaudo();if(TL){let er=null;for(let t=0;t<4;t++){({error:er}=await sb.from('treinos').insert({codigo:codTar(),piloto_id:U.id,titulo:TL.titulo,paciente_nome:cv('c_nome'),paciente_email:cv('c_email').toLowerCase(),orientacao:TL.orientacao,fontes:'',exercicios:TL.ids.map(id=>({id})),prazo:new Date(Date.now()+TL.dias*864e5).toISOString()}));if(!er||er.code!=='23505')break}if(er)throw new Error('O laudo foi enviado, mas as tarefas não foram criadas: '+er.message)}
+    const en=await sb.rpc('piloto_entregar_laudo',{p_laudo:ins.data.id});if(en.error)throw new Error('O laudo foi guardado, mas a entrega falhou: '+en.error.message);
+    ULT.ok.env=true;tl();msg('m6','✅ Ferramenta habilitada'+(en.data.tarefas?' com '+en.data.tarefas+' tarefa(s)':'')+'. '+(en.data.ja_tem_conta?'O usuário já recebe tudo no app dele.':'Agora mande o link abaixo para ele.'));if(!en.data.whatsapp&&cv('c_wa'))en.data.whatsapp=cv('c_wa');cvBox(en.data)}
+  catch(e){msg('m6','❌ Não consegui habilitar: '+(e.message||e)+' Me mande o texto desta mensagem.',1)}finally{$('bEnv').disabled=false}};
+$('bFim').onclick=()=>{
+  if(MODO==='real'&&ULT&&!ULT.ok.env&&!confirm('O passo final (habilitar ou registrar a camada) ainda não foi feito. Encerrar mesmo assim? Os áudios e dados serão apagados deste aparelho.'))return;
+  clearInterval(cdT);try{$('aud').pause()}catch(e){}[...CAL,...AU].forEach(a=>a&&a._u&&URL.revokeObjectURL(a._u));if(ULT)URL.revokeObjectURL(ULT.urlp);
+  CAL=[null,null,null];AU=[];RC=[];REF=null;ULT=null;CUR=null;TOURS=0;limpaAss();$('ok').checked=false;$('c_cons').checked=false;
+  document.querySelectorAll('#s3 input:not([type=file]):not([type=checkbox]),#s3 textarea,#s3 select,#s5 textarea').forEach(e=>e.value='');$('l_sev').value='5';$('l_cd').value='Fonoaudiologia 2x/semana';
+  rdLimpar();$('pv').src='about:blank';$('ch').innerHTML='';renRC();renAud();if(V){V.live();V.solo(-1)}$('bCal').hidden=false;msg('m1','Sessão encerrada. Para o próximo usuário, comece pela calibração.');show(1)};
+
+/* ---------- vínculo com a clínica ---------- */
+async function vinculos(){CLIN=null;VINC=[];try{const {data}=await sb.from('medicos_clinica').select('*').eq('medico_id',U.id);VINC=data||[]}catch(e){}
+  CLIN=VINC.find(v=>v.status==='ativo')||null;
+  $('clSt').innerHTML=VINC.length?VINC.map(v=>`${esc(v.clinica_nome||'Clínica')}: <b>${v.status==='ativo'?'ativo ✔':v.status==='pendente'?'aguardando aprovação da clínica':'recusado'}</b>`).join('<br>'):'Nenhuma clínica vinculada ainda.'}
+$('bVinc').onclick=async()=>{const cod=$('m_cod').value.trim();if(!cod)return msg('m1','Digite o código da clínica.',1);
+  const n=$('m_nome').value.trim(),r=$('m_reg').value.trim();if(!n||!r)return msg('m1','Preencha o seu nome e o registro antes de vincular.',1);
+  try{const {data,error}=await sb.rpc('clinica_por_codigo',{cod});if(error)throw error;if(!data)return msg('m1','Código de clínica não encontrado.',1);
+    const ins=await sb.from('medicos_clinica').insert({medico_id:U.id,clinica_id:data.id,clinica_nome:data.nome,medico_nome:n,medico_registro:r,status:'pendente'});
+    if(ins.error&&ins.error.code!=='23505')throw ins.error;$('m_cod').value='';msg('m1',ins.error?'Você já pediu vínculo com esta clínica.':'Pedido enviado. A clínica precisa aprovar.');await vinculos()}
+  catch(e){msg('m1','❌ '+(e.message||e),1)}};
+
+
+/* conversa com a IA na tela do laudo */
+const LCH=[];
+function lcCtx(){const S=AU.filter(a=>a.res);return `Medidas por áudio (estimativas acústicas de celular): ${JSON.stringify(S.map(resumoAud)).slice(0,3000)}. Referência do usuário na calibração: ${JSON.stringify(CBASE).slice(0,600)}. Observações atuais do médico: "${($('l_obs').value||'').slice(0,1500)}". Apoio de IA atual: "${($('l_ia').value||'').slice(0,1500)}".`}
+function lcBub(t,cls){const d=document.createElement('div');d.className='bub '+cls;d.textContent=t;$('lcLog').appendChild(d);
+  if(cls==='ia'){const r=document.createElement('div');r.className='row2';r.style.marginTop='6px';r.innerHTML='<button class="b g sm" data-pi="l_ia">→ pôr no Apoio de IA</button><button class="b g sm" data-pi="l_obs">→ pôr nas Observações</button>';r.dataset.t=t;d.appendChild(r)}
+  $('lcLog').scrollTop=1e9;return d}
+$('lcLog').addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.pi;if(!id)return;const t=e.target.parentNode.dataset.t||'',el=$(id);el.value=(el.value.trim()?el.value.trim()+'\n\n':'')+t;el.dispatchEvent(new Event('input',{bubbles:true}));e.target.textContent='✔ inserido';e.target.disabled=true});
+async function lcPerg(q){q=(q||'').trim();if(!q)return;
+  if(!provLista(PROF).length)return msg('mLc','A IA não está configurada no seu perfil.',1);
+  lcBub(q,'u');$('lcQ').value='';msg('mLc','⏳ a IA está respondendo…');$('lcSend').disabled=true;
+  try{const h=LCH.slice(-6).map(x=>x.r+': '+x.t).join('\n');
+    const r=limpaTxt(await comTempo(aiCall(PROF,`Você auxilia o médico na redação do laudo vocal. ${lcCtx()}\nConversa até aqui:\n${h||'(início)'}\nPergunta do médico: "${q}"\nResponda em até 120 palavras, em português simples, texto corrido, SEM markdown. Sem diagnóstico, sem conduta e sem dizer que melhorou ou piorou (diga que a medida mudou em relação à referência). Use só as medidas fornecidas; se faltar dado, diga. A decisão é do médico.`,[]),60000));
+    LCH.push({r:'Médico',t:q},{r:'IA',t:r});lcBub(r||'Sem resposta agora.','ia');msg('mLc','')}
+  catch(e){msg('mLc','A IA não respondeu: '+aiErroAmigavel(e.message),1)}finally{$('lcSend').disabled=false}}
+$('lcSend').onclick=()=>lcPerg($('lcQ').value);
+$('lcQ').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();lcPerg($('lcQ').value)}};
+document.querySelectorAll('[data-lq]').forEach(b=>b.onclick=()=>lcPerg(b.dataset.lq));
+$('lcRed').onclick=async()=>{const S=AU.filter(a=>a.res);if(!S.length)return msg('mLc','Sem áudios medidos nesta sessão.',1);
+  if($('l_ia').value.trim()&&!confirm('Substituir o texto atual do Apoio de IA por uma nova versão?'))return;
+  $('lcRed').disabled=true;msg('mLc','⏳ gerando o apoio, um áudio por vez…');
+  const ant=window.say;try{const t=await comTempo(iaRascunho(S),240000);$('l_ia').value=t;$('l_ia').dispatchEvent(new Event('input',{bubbles:true}));msg('mLc','✅ Apoio atualizado. Edite à vontade.')}catch(e){msg('mLc','Não consegui: '+(e.message||e),1)}finally{$('lcRed').disabled=false}};
+/* ---------- rascunho automático (sobrevive a recarregar a página) ---------- */
+const RD={ok:false,t:0,sujo:false};
+const rdDB=()=>new Promise((res,rej)=>{const q=indexedDB.open('elx_piloto_rascunho',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+async function rdPut(k,v){const d=await rdDB();return new Promise((res,rej)=>{const t=d.transaction('r','readwrite');v===null?t.objectStore('r').delete(k):t.objectStore('r').put(v,k);t.oncomplete=()=>{d.close();res()};t.onerror=()=>rej(t.error)})}
+async function rdGet(k){const d=await rdDB();return new Promise((res,rej)=>{const q=d.transaction('r').objectStore('r').get(k);q.onsuccess=()=>{d.close();res(q.result)};q.onerror=()=>rej(q.error)})}
+const rdTela=()=>{const l=[...document.querySelectorAll('.scr')];const i=l.findIndex(s=>!s.hidden);return i<0?1:i+1};
+function rdCampos(){const o={};document.querySelectorAll('.scr input[id],.scr select[id],.scr textarea[id]').forEach(e=>{if(e.type==='file'||e.type==='password'||e.type==='button')return;o[e.id]=e.type==='checkbox'?e.checked:e.value});return o}
+async function rdSalvar(){
+  if(!RD.ok||!U||!U.id)return;const tela=rdTela();if(tela===6)return;
+  const c=rdCampos(),tem=CAL.some(x=>x)||AU.length||RC.length||Object.entries(c).some(([k,v])=>v&&v!==true&&!/^(m_|c_cons|ok)/.test(k)&&k!=='t_tit'&&k!=='l_sev'&&k!=='l_cd');
+  if(!tem)return;
+  const d={v:1,uid:U.id,modo:MODO,ts:Date.now(),tela,doc:DOC,campos:c,tx:[...document.querySelectorAll('#t_ex .tx:checked')].map(i=>i.value),
+    cal:CAL.map(a=>a?{ab:a.ab,tipo:a.tipo,nome:a.nome}:null),au:AU.map(a=>({ab:a.ab,tipo:a.tipo,nome:a.nome,ts:a.ts,tarefa:a.tarefa,obs:a.obs||''})),
+    rc:RC.map(r=>({...r}))};
+  try{await rdPut('d_'+U.id,d);RD.t=d.ts;RD.sujo=false;rdPill()}catch(e){try{const {rc,...leve}=d;await rdPut('d_'+U.id,leve);RD.t=d.ts;rdPill()}catch(x){}}}
+function rdPill(){let p=$('rdPill');if(!p){p=document.createElement('div');p.id='rdPill';p.style.cssText='position:fixed;left:10px;bottom:10px;background:#0b1f33cc;color:#fff;font:600 11px system-ui;padding:5px 10px;border-radius:99px;z-index:50;pointer-events:none';document.body.appendChild(p)}
+  p.textContent='💾 rascunho salvo '+new Date(RD.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+async function rdLimpar(){try{await rdPut('d_'+U.id,null)}catch(e){}const p=$('rdPill');if(p)p.remove()}
+async function rdRestaurar(){
+  try{const d=await rdGet('d_'+U.id);
+    if(!d||d.modo!==MODO||Date.now()-d.ts>3*864e5)return;
+    Object.entries(d.campos||{}).forEach(([k,v])=>{const e=$(k);if(!e)return;if(e.type==='checkbox')e.checked=!!v;else e.value=v});
+    document.querySelectorAll('#t_ex .tx').forEach(i=>i.checked=(d.tx||[]).includes(i.value));
+    DOC=d.doc||DOC;
+    if(d.cal&&d.cal.some(x=>x)){slotsRender();d.cal.forEach((a,i)=>{if(a)calSet(i,a.ab,a.tipo,a.nome)})}
+    AU=(d.au||[]).map(a=>({...a}));RC=(d.rc||[]).map(r=>({...r}));
+    const h=new Date(d.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    if(d.tela>=3&&CAL.every(x=>x)){await $('bCal').onclick();clearInterval(cdT);msg('mIr','');if(!CAL.every(x=>x&&x.res)){show(2);msg('mC','Rascunho retomado, mas um áudio de calibração falhou: substitua e calibre de novo.',1);RD.ok=true;return}irPiloto();renAud();renRC();
+      msg('m3','↩️ Consulta retomada do rascunho das '+h+'.'+(d.tela>=4?' A leitura guiada recomeça ao tocar em analisar; cadastro, áudios e laudo foram mantidos.':''))}
+    else if(d.tela===2&&CAL.every(x=>x)){await $('bCal').onclick()}
+    else if(d.tela>=2&&DOC.nome_completo){slotsRender();show(2);msg('mC','↩️ Rascunho retomado das '+h+'. Carregue/regrave os áudios de calibração.')}
+    RD.t=d.ts;rdPill()}
+  catch(e){}finally{RD.ok=true}}
+setInterval(rdSalvar,8000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rdSalvar()});addEventListener('pagehide',()=>{rdSalvar()});
+document.addEventListener('input',()=>{RD.sujo=true;clearTimeout(RD.dt);RD.dt=setTimeout(rdSalvar,1500)});document.addEventListener('change',()=>{clearTimeout(RD.dt);RD.dt=setTimeout(rdSalvar,800)});
+
+/* ---------- início ---------- */
+(async()=>{
+  try{U=await eu()}catch(e){return}
+  try{await legalGate(sb,U,'piloto')}catch(e){}
+  try{const {data}=await sb.from('profiles').select('*').eq('id',U.id).maybeSingle();PROF=data||{}}catch(e){PROF={}}
+  try{const {data}=await sb.from('pilotos_perfil').select('*').eq('id',U.id).maybeSingle();PIL=data||null}catch(e){PIL=null}
+  APR=!!(PROF.medico_aprovado_em||localStorage.getItem('medico_ok_'+U.id));
+  const pedido=new URLSearchParams(location.search).get('modo');
+  MODO=pedido==='treino'?'treino':'real';
+  try{await sb.rpc('piloto_entrar')}catch(e){}
+  prefill();
+  /* já tem cadastro: não pede identificação de novo, vai direto ao atendimento */
+  setTimeout(()=>{try{if($('m_nome').value.trim()&&!new URLSearchParams(location.search).get('editar')&&!$('s1').hidden)$('bIni').click()}catch(e){}},1800);
+  try{sb.rpc('coleta_real').then(r=>{window.__CR=r.data===true}).catch(()=>{})}catch(e){}
+  try{const q=new URLSearchParams(location.search);if(q.get('pn'))$('c_nome').value=q.get('pn');if(q.get('pe'))$('c_email').value=q.get('pe')}catch(e){}
+  if(MODO==='treino'){$('hTit').textContent='Calibração do médico';$('hSub').textContent='Treinamento · você faz o papel do usuário';$('mdTag').textContent='TREINAMENTO';$('mdTag').className='pill t';
+    $('mdTxt').textContent=window.__semCred?'O cockpit real é para Pilotos Oficiais: falta ativar a credencial exclusiva. Siga a sua trilha: cadastro profissional e credencial. Enquanto isso, o treinamento está liberado.':pedido==='real'?'O cockpit real abre depois do treinamento. Faça a calibração com a sua própria voz, leia os 8 gráficos com a IA e assine o PDF de treino. Nada é enviado.':'Antes de atender, você treina o fluxo inteiro com a sua própria voz: calibra, lê os 8 gráficos com a IA, anota e assina um PDF de treino. Nada é enviado.';
+    $('clBox').hidden=true;$('calTxt0').textContent='Você faz o papel do usuário: grave os 3 áudios aqui ou carregue arquivos seus.';$('bIni').textContent='Iniciar o treinamento ▶'}
+  else{$('hTit').textContent='Atendimento';$('hSub').textContent='Do cadastro à ferramenta habilitada para o usuário';$('mdTag').textContent='REAL';
+    $('mdTxt').textContent='Confira uma vez. Estes dados assinam o laudo. Fluxo: calibração do usuário, cadastro e escuta, análise gráfico a gráfico, laudo assinado e habilitação da ferramenta do usuário.';
+    $('clBox').hidden=true;$('calTxt0').textContent='Carregue os 3 áudios de calibração do usuário, na ordem. Todo atendimento começa por eles.';$('bIni').textContent='Iniciar calibração do usuário ▶';await vinculos();
+    }
+  show(1);await rdRestaurar()})();
+</script><script>(function(){var h='/app-medico.html';try{var x=localStorage.getItem('elx_home');if(/^\/app-(medico|master)\.html$/.test(x))h=x}catch(e){}document.querySelectorAll('[data-home]').forEach(function(a){a.href=h})})()</script><script src="/voltar.js"></script><script src="/teste-selo.js"></script>
+<script src="/compartilhar.js"></script></body></html>

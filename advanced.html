@@ -1,0 +1,450 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elayon Advanced</title><link rel="manifest" href="/app-systems.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-systems.png"><link rel="icon" href="/icons/icon-systems-192.png"><meta name="theme-color" content="#061a4a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Elayon Systems">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script><link rel="stylesheet" href="health.css">
+<style>[hidden]{display:none!important}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.ch{border:1px solid var(--l);background:#fff;border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--m);cursor:pointer}.ch.on{background:#0b3a82;color:#fff;border-color:#0b3a82}.bar{display:flex;align-items:center;gap:8px}.btn-pago{white-space:nowrap}
+.hero{background:linear-gradient(135deg,#061a4a,#0b3a82 60%,#0e7490);border:0}.hero h1{color:#fff}.hero p{color:#cfe3ff}
+.it{border:1px solid var(--l);border-radius:12px;padding:10px;display:grid;gap:6px;background:#fff}.it .r{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{display:inline-block;font-size:10px;font-weight:800;padding:3px 10px;border-radius:20px;background:#fff7e0;color:#92400e;border:1px solid #f3dca0}.pill.ok{background:#e8fbf3;color:#047857;border-color:#9fe2c4}.pill.er{background:#fff0f0;color:#b91c1c;border-color:#f3b4b4}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}[hidden]{display:none!important}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kp div{border:1px solid var(--l);border-radius:12px;padding:8px;text-align:center;background:linear-gradient(180deg,#fff,#f1fcfe);font-size:10px;color:var(--m)}.kp b{display:block;font-size:19px;color:#0b3a82}
+.dica{border-left:4px solid #06b6d4;background:linear-gradient(90deg,#e6fafd,#fff);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.55}
+.soon{opacity:.6;border:1px dashed var(--l);border-radius:12px;padding:10px;font-size:12px}
+details.c>summary{cursor:pointer;font-weight:800;font-size:14px}
+.tabs{display:flex;gap:4px;overflow-x:auto;max-width:100%;min-width:0;background:#eef5f5;border:1px solid var(--l);border-radius:14px;padding:4px;margin-bottom:12px}.tab{flex:1;white-space:nowrap;border:0;background:transparent;padding:9px 10px;border-radius:10px;font-size:12px;font-weight:800;color:var(--m);cursor:pointer}.tab.on{background:#fff;color:#0b3a82;box-shadow:0 1px 6px rgba(0,0,0,.08)}.ab{display:none;min-width:0;max-width:100%}.w>*{min-width:0}#app{min-width:0}.ab.on{display:block}.bdg{display:inline-block;min-width:16px;padding:0 5px;border-radius:10px;background:#dc2626;color:#fff;font-size:10px;line-height:16px;text-align:center}.nv{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#0e7490;border-radius:20px;padding:1px 7px;margin-left:6px;vertical-align:middle}.cod{font-family:monospace;font-weight:800;font-size:12px;word-break:break-all}
+</style></head><body><div class="w">
+<div class="c hero"><div id="heroPf" style="display:flex;align-items:center;gap:10px;margin-bottom:6px"></div><h1>🛰️ Elayon Space Systems</h1><p>Protótipo de observação: o fluxo da rede inteira, as credenciais e as sugestões de melhoria, num lugar só. Esta área não consome tokens.</p>
+<button class="b" id="bAt" style="margin-top:10px" hidden>🔄 Atualizar plataforma</button><div id="stamp" class="hint" style="color:#cfe3ff"></div></div>
+
+<section id="bloq" hidden><div class="c"><h3>Elayon Advanced</h3><p>Acesso do dono. Digite a sua senha.</p><label>Senha</label><input id="lgS" type="password" autocomplete="current-password" placeholder="Senha"><button class="b" id="lgB">Entrar</button><div class="msg" id="lgM"></div></div></section>
+
+<div id="app" hidden>
+<nav class="tabs" id="abas"><button class="tab on" data-ab="cli">Clínica</button><button class="tab" data-ab="resumo">Resumo</button><button class="tab" data-ab="req">Pedidos <span class="bdg" id="bdgReq" hidden></span></button><button class="tab" data-ab="mel">Melhorias <span class="bdg" id="bdgMel" hidden></span></button><button class="tab" data-ab="pil" hidden>Pilotos</button><button class="tab" data-ab="cred">Credenciais</button><button class="tab" data-ab="mst">Masters</button><button class="tab" data-ab="uso">Uso</button><button class="tab" data-ab="cob">Cobrança</button><button class="tab" data-ab="rel">Relatório</button><button class="tab" data-ab="plat">Plataforma</button><button class="tab" data-ab="perfil">Meu perfil</button></nav>
+
+<div class="ab on" id="ab-cli"><details class="c" open><summary>🧭 Preparar o teste (passo a passo)</summary><p>Cada item se marca sozinho quando está pronto. Siga na ordem.</p><div id="prR"></div></details><details class="c" open><summary>👤 Convidar usuário</summary><p>Gere o link e mande pelo WhatsApp. O usuário cria a conta com o e-mail do convite, faz o cadastro, cola a chave da própria IA, calibra a voz e já usa o Ad. Não há piloto nem cobrança nesta fase.</p><label>Nome do usuário</label><input id="cuN" placeholder="Nome"><label>E-mail do usuário</label><input id="cuE" type="email" placeholder="email@exemplo.com"><button class="b" id="cuB">Gerar link do usuário</button><div class="msg" id="cuMsg"></div><div id="cuR" style="display:none;gap:8px;margin-top:8px"></div></details><details class="c" open><summary>🪙 Usuários e consumo no teste</summary><p>Sem cobrança nesta fase. Aqui você vê quem entrou, em que passo está e quantos tokens usou, só em contagem.</p><div id="cmT" class="it"></div><div id="cmR"></div></details><details class="c" open><summary>🔬 Fase de pesquisa interna</summary><p>Libera a coleta entre os pesquisadores convidados, enquanto o CEP não responde. Fica registrado em seu nome, com data e hora, e a ferramenta segue sem diagnóstico.</p><div class="it"><div class="r"><b>Coleta dos pilotos</b><span class="pill" id="peS">…</span></div><small id="peT"></small></div><label>Seu nome completo, como responsável</label><input id="peN" placeholder="Nome completo"><button class="b" id="peB">…</button><div class="msg" id="peM"></div></details><details class="c" open><summary>🏥 Clínica Elayon</summary><p>A clínica única. Cada piloto com os usuários numerados e o status do acompanhamento. Nome e dados do paciente ficam só com o piloto.</p><div id="clR"></div><button class="b g" id="clB">Atualizar</button></details><details class="c" open><summary>🧾 Fiscal para o contador</summary><p>Pedidos pagos do período, com os dados fiscais de quem pagou, a referência do Pix e o número da nota. Registre aqui a nota depois que o contador emitir. Sem dados fiscais do pagador, a nota não pode ser emitida.</p><div class="g2"><div><label>De</label><input type="date" id="fiI"></div><div><label>Até</label><input type="date" id="fiF"></div></div><button class="b g" id="fiB">Gerar relatório</button><div class="it"><div class="r"><b>Venda de tokens</b><span class="pill" id="cbS">…</span></div><small>Trava comercial. Libere só depois da aprovação do CEP e do aval do contador.</small><button class="b g" id="cbB">…</button></div><button class="b g" id="fiC" hidden>Baixar CSV para o contador</button><div id="fiR" style="display:grid;gap:8px;margin-top:8px"></div><div class="msg" id="fiM"></div></details></div>
+<div class="ab" id="ab-resumo">
+<div class="c"><h3>🧰 Área de trabalho</h3><p>Tudo fica registrado. Arquivar só tira da tela, não apaga, e dá para ver de novo.</p>
+<a class="b" href="/cockpit.html">Abrir o cockpit (demonstração)</a><a class="b" href="/piloto-guiado.html?modo=treino">Demo para investidores: calibração do médico, análise guiada e laudo</a>
+<div class="row2"><button class="b g" id="aqC">Arquivar concluídos</button><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="vArq" style="width:auto"> Mostrar arquivados</label></div><div class="msg" id="aqM"></div></div>
+
+<div class="c"><div class="kp" id="kp"></div></div>
+<details class="c" open><summary>🏛️ Masters, clínicas e consumo</summary>
+<p>Você só conhece o master: cadastro, clínica e consumo de tokens. Médicos, pacientes e o que acontece dentro de cada clínica não aparecem aqui.</p><div id="lM" style="display:grid;gap:8px"></div></details>
+<div hidden><p id="dNovos"></p><div id="lPc"></div></div>
+<details class="c" hidden><summary>📈 Eficiência da ferramenta</summary>
+<p>Do pedido de acesso ao laudo certificado. Só contagens e tempos médios da plataforma inteira, sem dado de paciente.</p><div id="lMe" style="display:grid;gap:8px"></div></details>
+<details class="c" open><summary>🖥️ Elayon PC · curso, liberação e consumo</summary>
+<p>Controle do curso de quem já está em uso: treino Vibes (12 exercícios, em ordem), liberação do Elayon PC, chat global e comandos Mechanics. O consumo de tokens por ação aparece abaixo e as tarifas ficam em "Tarifas por ação" (pc_vibes, pc_chat, pc_comando).</p>
+<div id="pcCfg" style="display:grid;gap:6px"></div><div class="msg" id="mPc"></div>
+<div id="pcT" style="margin-top:6px"></div><div id="pcU" style="display:grid;gap:8px;margin-top:6px"></div></details>
+<details class="c" open><summary>✅ Prontidão para ligar</summary><div id="lPr" style="display:grid;gap:6px;margin-top:6px"></div></details>
+<div class="c"><h3>Em construção</h3>
+<div class="soon"><b>💬 Chat científico com IA</b><br>Entra depois que as bibliotecas de referência estiverem validadas pelos profissionais: a IA só deve citar o que foi validado.</div>
+<div class="soon" style="margin-top:8px"><b>🔬 Área de estudos e resultados</b><br>Depende dos primeiros dados reais, que dependem da aprovação do CEP.</div></div>
+</div>
+
+<div class="ab" id="ab-req">
+<details class="c" open><summary>🙋 Masters: cadastro e credencial</summary>
+<p>Dois passos, sempre por você. 1) O master envia contrato e documentos: você libera o <b>cadastro</b> e ele entra no treinamento da clínica. 2) Ao terminar o treino ele pede a <b>credencial</b>: você libera e só então ele cria a clínica. A credencial do Advanced é só para master.</p>
+<div id="lRq" style="display:grid;gap:8px"></div><div class="msg" id="mRq"></div></details>
+
+</div>
+
+<div class="ab" id="ab-mel">
+<div class="c"><h3>📞 Número do suporte</h3><p>Aparece no Perfil de masters, médicos e pacientes, no botão de WhatsApp do suporte.</p><div class="row2"><input id="suZ" inputmode="tel" placeholder="WhatsApp com DDD"><button class="b" id="suS">Salvar</button></div><div class="msg" id="suM"></div></div>
+<details class="c" open><summary>🧩 Pedidos de melhoria por ferramenta</summary>
+<p>Chegam de masters, médicos e pacientes, sem dado de paciente. Servem de fila para a próxima rodada de programação. Marque como analisando, feita ou arquive.</p>
+<div id="lMl" style="display:grid;gap:10px"></div><div class="msg" id="mMl"></div></details>
+<details class="c" open><summary>🛟 Suporte: sugestões dos masters</summary>
+<p>Sugestões de melhoria contínua, por texto, sobre qualquer assunto. Valide, responda ou marque como feita.</p><div id="lS" style="display:grid;gap:8px"></div><div class="msg" id="mS"></div></details>
+</div>
+
+<div class="ab" id="ab-pil">
+<details class="c" open><summary>🧑‍⚕️ Pilotos autônomos</summary>
+<p>Não existe mais médico autônomo: para atuar sozinho a pessoa se cadastra como master e contrata o Elayon. Médico só entra pela clínica de um master. Esta lista deve ficar vazia; se aparecer alguém, é resto de cadastro antigo.</p><div id="lPa" style="display:grid;gap:8px"></div></details>
+
+<div hidden><div id="lC"></div><div id="lD"></div></div>
+</div>
+
+<div class="ab" id="ab-cred">
+<details class="c" open><summary>🔑 Emitir credencial avulsa</summary>
+<p>Para quem você quer habilitar sem esperar o pedido. Escreva o nome (para o contrato, no caso do master). Se souber o e-mail da conta, a credencial fica reservada a ela.</p>
+<div class="row2"><div><label>Papel</label><select id="eP"><option value="master">Master</option></select></div><div><label>Nome</label><input id="eN" placeholder="Nome ou empresa"></div></div>
+<button class="b" id="bEm" style="margin-top:8px">Gerar credencial</button><div id="eCod" style="margin-top:8px;font-family:monospace;font-weight:800;word-break:break-all"></div><div class="msg" id="mEm"></div></details>
+<details class="c" open><summary>🧾 Credenciais emitidas</summary>
+<p>Reemitir desativa a credencial antiga e gera outra. Deixe o e-mail em branco para manter a mesma conta, ou informe o e-mail da conta nova quando a pessoa trocou de conta.</p>
+<div id="lCr" style="display:grid;gap:8px"></div><div class="msg" id="mCr"></div></details>
+
+
+</div>
+
+<div class="ab" id="ab-mst">
+<div class="c"><h3>🔑 Convidar um usuário</h3><p>O convite é sempre para usuário: ele cadastra no app do usuário, treina e, se quiser evoluir, pede a credencial de master. Você libera a credencial na aba Pedidos, passo a passo.</p><input id="mvN" placeholder="Nome de quem você convida"><button class="b" id="mvB" style="margin-top:8px">Gerar link de convite</button><div id="mvR"></div><div class="msg" id="mvM"></div></div>
+<div class="c"><h3>🧪 Modo teste de master</h3><p>Ligado: todo master que enviar os documentos já sai com cadastro, treinamento e credencial liberados, sem você clicar. Desligue antes de convidar gente de verdade.</p><button class="b" id="mtB">Carregando…</button><div class="msg" id="mtM"></div></div>
+<div class="c"><h3>👑 Link de cadastro de clínica</h3><p>A pessoa entra com o convite, usa o app do usuário, do médico e do master com o mesmo login, cadastra a clínica e os médicos dela. Você acompanha o consumo de cada master abaixo.</p><input id="cmN" placeholder="Nome do master"><button class="b" id="cmB" style="margin-top:8px">Gerar convite de master</button><div id="cmR"></div><div class="msg" id="cmM"></div></div>
+<div class="c"><h3>🏛️ Masters ativos</h3><p>Quem assumiu a operação. O master paga o consumo todo; o usuário nunca é cobrado.</p><div id="lMs" style="display:grid;gap:8px"></div><div class="msg" id="mMs"></div></div>
+<div class="c"><h3>📄 Documentos dos masters</h3><p>Contrato aceito e dados informados por cada master.</p><div id="lDoc" style="display:grid;gap:8px"></div></div>
+<div class="c"><h3>✉️ Convites de master</h3><div id="lCv" style="display:grid;gap:6px"></div></div>
+</div>
+<div class="ab" id="ab-uso">
+<div class="c"><h3>📊 Utilização da plataforma</h3>
+<div class="chips" id="cGr"><button class="ch on" data-g="dia">Dia</button><button class="ch" data-g="semana">Semana</button><button class="ch" data-g="mes">Mês</button><button class="ch" data-g="ano">Ano</button></div>
+<div class="chips" id="cMt"><button class="ch on" data-m="tokens">Tokens</button><button class="ch" data-m="laudos">Laudos</button><button class="ch" data-m="consultas">Consultas</button><button class="ch" data-m="usuarios">Usuários ativos</button></div>
+<div id="gUso" style="margin-top:8px"></div><p class="hint" id="gTot"></p></div>
+<div class="c" hidden><h3>👩‍⚕️ Usuários de cada médico</h3><p>O vínculo nasce sozinho quando o médico cria o treino ou envia o laudo com o e-mail do usuário.</p><div id="lMu" style="display:grid;gap:6px"></div></div>
+</div>
+<div class="ab" id="ab-cob">
+<div class="c"><h3>💳 Valores</h3><div id="lVal" style="display:grid;gap:6px"></div></div>
+<div class="c"><h3>🧾 Consumo e cobrança</h3>
+<div class="row2"><div><label>De</label><input type="date" id="cI"></div><div><label>Até</label><input type="date" id="cF"></div></div>
+<button class="b g" id="bCo" style="margin-top:8px">Atualizar</button>
+<p class="hint">Regra fixa: o master paga todo o consumo da sua operação. O usuário nunca é debitado.</p>
+<div id="lCo" style="display:grid;gap:8px;margin-top:8px"></div><div class="msg" id="mCo2"></div></div>
+<div class="c"><h3>Faturas</h3><div id="lFa" style="display:grid;gap:8px"></div></div>
+</div>
+<div class="ab" id="ab-rel">
+<div class="c"><h3>🧠 Relatório contextual e PDF de auditoria</h3>
+<label>Seu nome (aparece no relatório)</label><input id="rNm" autocomplete="off">
+<label>IA</label><select id="rPv"><option value="gemini">Gemini</option><option value="openai">OpenAI</option><option value="groq">Groq</option><option value="mistral">Mistral</option></select>
+<label>Chave da IA (puxada do seu perfil; pode trocar aqui só para esta sessão)</label><input id="rKy" type="password" autocomplete="off">
+<button class="b" id="bIA" style="margin-top:8px">Gerar relatório contextual</button><div class="msg" id="mIA"></div>
+<div id="rTx" style="white-space:pre-wrap;font-size:13px;line-height:1.6;margin-top:8px"></div>
+<button class="b g" id="bPdf" style="margin-top:8px">Baixar relatório final (PDF)</button><div class="msg" id="mPdf"></div>
+<p class="hint">O período é o da aba Cobrança. O PDF reúne gráficos de uso, usuários por médico, consumo, valores e faturas. Sem dado clínico de paciente.</p></div>
+</div>
+<div class="ab" id="ab-perfil">
+<div class="c cen" style="text-align:center"><img id="pfFoto" alt="" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #0b3a82;background:#e2ecf8;margin:0 auto;display:block"><label class="b g" style="width:auto;display:inline-block;margin:8px auto 0;padding:8px 14px;font-size:12px">Trocar foto<input type="file" id="pfArq" accept="image/*" hidden></label></div>
+<div class="c"><h3>Responsável pela plataforma</h3><p>Fica registrado como a pessoa que responde pelo Elayon Space Systems. Preencha uma vez.</p>
+<label>Nome completo</label><input id="pfNome" autocomplete="name"><label>Função</label><input id="pfCargo" placeholder="Ex.: Fundador e responsável técnico"><div class="row2"><div><label>E-mail de contato</label><input id="pfMail" type="email"></div><div><label>WhatsApp</label><input id="pfZap" type="tel"></div></div>
+<label>Empresa / CNPJ (quando houver)</label><input id="pfEmp" placeholder="ELAYON SPACE"><label>Declaração de responsabilidade</label><textarea id="pfDecl" rows="4" placeholder="Ex.: Declaro que respondo pela operação, pelos dados e pelo uso da plataforma, nos termos da LGPD."></textarea>
+<div class="sub" style="margin-top:8px;font-weight:800">Minha IA (do Advanced)</div><p>A IA do relatório é a sua. Fica guardada no seu perfil e só abre dentro do Advanced.</p><div class="row2"><div><label>Provedor</label><select id="pfIaP"><option value="gemini">Gemini</option><option value="openai">OpenAI</option><option value="groq">Groq</option><option value="mistral">Mistral</option></select></div><div><label>Chave</label><input id="pfIaK" type="password" autocomplete="off"></div></div><button class="b" id="pfSv">Salvar meu perfil</button><div class="msg" id="pfMs"></div></div></div>
+<div class="ab" id="ab-plat">
+
+
+
+<details class="c" open><summary>👥 Contas cadastradas</summary><p>Lista de todas as contas da plataforma, só leitura: e-mail, papel, clínica e datas. Use para conferir quem entrou antes de testar ou de zerar.</p><button class="b g" id="ctLs">Listar contas</button><div id="ctRs" class="hint" style="margin-top:8px"></div></details>
+<details class="c" open><summary>🧹 Zerar a plataforma para testar limpo</summary>
+<p>Apaga <b>tudo</b>: contas, credenciais, clínicas, médicos, convites, pacientes, laudos, envios, casos, tarefas, vínculos, consumo, faturas e histórico. Fica só a sua conta de dono (sem nenhum papel), o seu perfil e as configurações (preços, planos, tarifas, aparelhos). Também limpa a auditoria, o consumo e os registros de acesso. Não tem volta: se houver dados reais, faça um backup no Supabase antes.</p>
+<label>Deixe vazio para apagar todas as outras contas. Se alguma deve ficar, escreva o e-mail (separe por vírgula)</label><input id="zMt" placeholder="ex.: medico.real@email.com" autocapitalize="off">
+<button class="b g" id="zPv">Ver o que será apagado</button><div id="zRs" class="hint" style="margin-top:8px"></div>
+<button class="b g" id="zDc" style="margin-bottom:8px">Desconectar todos (sem apagar)</button>
+<div id="zCf" hidden><label>Para confirmar, digite a senha</label><input id="zTx" type="password" autocomplete="off"><button class="b" id="zGo" style="background:#b91c1c">Zerar agora</button></div><div class="msg" id="zMs"></div>
+<h3 style="margin-top:14px">Remover uma conta só</h3><div class="row2"><div><label>E-mail da conta</label><input id="rmEm" placeholder="conta@email.com" autocapitalize="off"></div><div><label>&nbsp;</label><button class="b g" id="rmGo">Remover</button></div></div><div class="msg" id="rmMs"></div></details>
+<details class="c" open><summary>💲 Preço do token</summary>
+<p>O valor base de tudo. Os preços dos planos são calculados a partir dele, com o desconto de cada plano. Zero significa "a definir".</p>
+<div class="row2"><div><label>Reais por token</label><input id="vTk" inputmode="decimal" placeholder="0,00"></div><div><label>&nbsp;</label><button class="b" id="bTk">Salvar preço</button></div></div>
+<div id="vInfo" class="hint" style="margin-top:6px"></div><div class="msg" id="mTk"></div></details>
+
+<details class="c" open><summary>🧪 Coleta com pacientes reais</summary>
+<p>Enquanto estiver bloqueada, médicos reais podem se cadastrar e treinar, mas só se cria treino com paciente chamado "TESTE ...". Libere depois do parecer do CEP e do consentimento (TCLE) dos participantes.</p>
+<div id="cRs" class="pill" style="width:max-content"></div><button class="b g" id="bCo" style="margin-top:8px"></button><div class="msg" id="mCo"></div></details>
+
+<details class="c"><summary>🪙 Tarifas por ação (tokens)</summary>
+<p>O servidor cobra estes valores. Valem na hora, para todos, menos para você.</p><div id="lT" style="display:grid;gap:8px"></div><div class="msg" id="mT"></div></details>
+
+<details class="c"><summary>📦 Planos (pacotes de uso)</summary>
+<p>O que aparece na página de planos. Preço em reais, tokens incluídos.</p><div id="lP" style="display:grid;gap:8px"></div>
+<h3 style="margin-top:10px">Novo plano</h3>
+<div class="row2"><div><label>Nome</label><input id="pN"></div><div><label>Para quem</label><select id="pPu"><option value="medico">Médico</option><option value="clinica">Clínica</option><option value="master">Master</option></select></div></div>
+<div class="row2"><div><label>Modelo de cobrança</label><select id="pMo"><option value="credito">Crédito (a pessoa paga o que consome)</option><option value="piloto">Piloto (o médico paga os usuários dele)</option><option value="clinica">Clínica (paga todos os usuários dos médicos)</option><option value="master">Master (paga toda a rede)</option></select></div><div><label>Pagamento</label><select id="pPo"><option value="0">Pré-pago (carrega tokens)</option><option value="1">Pós-pago (fatura)</option></select></div></div>
+<div class="row3"><div><label>Tokens incluídos</label><input id="pTk" inputmode="numeric" placeholder="0"></div><div><label>Desconto %</label><input id="pDs" inputmode="numeric" placeholder="0"></div><div><label>Limite pós-pago</label><input id="pLi" inputmode="numeric" placeholder="2000"></div></div>
+<label>Descrição</label><input id="pDe"><button class="b" id="bPl" style="margin-top:8px">Adicionar plano</button><div class="msg" id="mP"></div></details>
+
+<details class="c"><summary>🧾 Auditoria</summary><p>A auditoria é gravada o tempo todo, mas não aparece na tela. Baixe o arquivo no aparelho quando quiser, e limpe o banco se precisar.</p>
+<div class="row2"><button class="b g" id="aBa">Só baixar</button><button class="b" id="aBx">Baixar e limpar</button></div><div class="msg" id="aMs"></div></details>
+
+<details class="c" open><summary>📱 Aparelhos</summary><p>Só aparelhos pareados entram. Para liberar outro, gere um código aqui (vale 10 minutos) e digite no novo aparelho junto com a frase.</p><button class="b" id="bCod">Gerar código de pareamento</button><div class="msg" id="mCod"></div><div id="lAp" style="display:grid;gap:6px;margin-top:8px"></div></details>
+<div class="c"><button class="b g" id="bSai">Sair do Advanced</button></div>
+</div>
+
+</div></div>
+<script>
+const raw=supabase.createClient('https://hjgyycxwoygkcxgtcllk.supabase.co','sb_publishable_Z3CocLvFjJVaM97y2QfeQQ_CP94PfFN',{auth:{persistSession:false,autoRefreshToken:false}});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+let TK='';try{TK=sessionStorage.getItem('adv_tok')||''}catch(e){}
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function A(fn,a){const r=await raw.rpc('adv_chamar',{p_token:TK,p_fn:fn,p_args:a||{}});
+  if(r.error&&/sessao_invalida/.test(r.error.message)){try{sessionStorage.removeItem('adv_tok')}catch(e){}showLogin()}
+  return r}
+const sb={rpc:(fn,a)=>fn==='preco_publico'?raw.rpc(fn,a):A(fn,a)};
+const t=id=>document.getElementById(id);
+const say=(id,x,e)=>{const m=t(id);m.textContent=x||'';m.style.color=e?'#b91c1c':''};
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const TNOM={laudo_medico:'Laudo emitido pelo médico',atualizacao_prontuario:'Atualização do prontuário de exercícios',pacote_meta:'Relatório de metadados ao Master',dashboard_master:'Atualização geral do Master'};
+let SOL=[],PRECO=0,COLETA=false;
+function aparelho(){let d='';try{d=localStorage.getItem('elx_ap')||''}catch(e){}if(d.length<32){const b=new Uint8Array(32);crypto.getRandomValues(b);d=Array.from(b).map(x=>('0'+x.toString(16)).slice(-2)).join('');try{localStorage.setItem('elx_ap',d)}catch(e){}}return d}
+function showLogin(){t('app').hidden=true;t('bAt').hidden=true;t('bloq').hidden=false;t('lgS').focus()}
+const lgGo=async()=>{const v=t('lgS').value;if(!v)return;t('lgB').disabled=true;say('lgM','Entrando…');let r=null;try{r=(await raw.rpc('adv_entrar',{p_senha:v,p_disp:aparelho(),p_codigo:null})).data}catch(e){}t('lgB').disabled=false;t('lgS').value='';
+ if(r&&r.ok){try{sessionStorage.setItem('adv_tok',r.token)}catch(e){}location.reload();return}
+ say('lgM',r&&r.erro==='bloqueado'?'Muitas tentativas. Tente mais tarde.':r&&r.erro==='aparelho_novo'?'Aparelho novo. Gere um código de pareamento no Advanced de outro aparelho.':'Senha incorreta.',1)};
+t('lgB').onclick=lgGo;t('lgS').onkeydown=e=>{if(e.key==='Enter')lgGo()};
+
+const reaisParaCent=v=>Math.round(parseFloat(String(v).replace(',','.'))*1e5)/1e3;
+async function preco(){try{const {data}=await sb.rpc('preco_publico');PRECO=+data||0}catch(e){PRECO=0}t('vTk').value=PRECO?(PRECO/100).toString().replace('.',','):'';
+  const x=n=>PRECO?brl(Math.round(n*PRECO)):'—';t('vInfo').textContent=PRECO?`Laudo (10 tokens): ${x(10)} · Atualização (20): ${x(20)} · Bloco de 100: ${x(100)} · Bloco de 1.000: ${x(1000)}`:'Preço ainda não definido: a página de planos mostra "a definir".'}
+t('bTk').onclick=async()=>{const c=reaisParaCent(t('vTk').value);if(!(c>=0))return say('mTk','Valor inválido.',1);const {error}=await sb.rpc('definir_preco_token',{p_centavos:c});if(error)return say('mTk','❌ '+error.message,1);say('mTk','Preço salvo. A página de planos já usa o novo valor.');await preco();planos()};
+async function prontidao(){const {data,error}=await sb.rpc('prontidao');if(error)return t('lPr').innerHTML='<p>'+esc(error.message)+'</p>';COLETA=!!data.coleta_real;
+  const it=(ok,tx)=>`<div class="it" style="padding:8px"><div class="r"><span>${tx}</span><span class="pill ${ok?'ok':''}">${ok?'ok':'pendente'}</span></div></div>`;
+  t('lPr').innerHTML=it(data.senha_manutencao,'Senha de manutenção definida no banco')+it(data.preco_definido,'Preço do token definido')+it(data.planos_ativos>0,'Pelo menos um plano ativo ('+data.planos_ativos+')')+it(data.medicos_ativos>0,'Médicos reais cadastrados ('+data.medicos_ativos+')')+it(data.clinicas>0,'Clínicas ('+data.clinicas+')')+it(data.masters>0,'Masters ativos ('+data.masters+')')+it(data.coleta_real,'Coleta com pacientes reais liberada (só após CEP e TCLE)')+(data.pedidos_pendentes?it(false,data.pedidos_pendentes+' pedido(s) aguardando confirmação'):'')+(data.faturas_abertas?it(false,data.faturas_abertas+' fatura(s) aberta(s)'):'');
+  t('cRs').textContent=COLETA?'LIBERADA':'BLOQUEADA';t('cRs').className='pill '+(COLETA?'ok':'er');t('bCo').textContent=COLETA?'Bloquear de novo':'Liberar coleta com pacientes reais';t('bCo').dataset.arm='0'}
+t('bCo').onclick=async()=>{const b=t('bCo');if(!COLETA&&b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirme: o CEP aprovou e o TCLE está em uso? Toque de novo';return}
+  const {error}=await sb.rpc('definir_coleta_real',{p_on:!COLETA});if(error)return say('mCo','❌ '+error.message,1);say('mCo',COLETA?'Coleta bloqueada.':'Coleta liberada. Fica registrado na auditoria.');prontidao()};
+window.mtEst=false;async function mtLoad(){try{const {data,error}=await sb.rpc('adv_teste_master_estado');if(error)throw error;mtEst=!!data;t('mtB').textContent=mtEst?'🟢 Ligado — clique para desligar':'⚪ Desligado — clique para ligar';t('mtB').disabled=false}catch(e){t('mtB').textContent='Indisponível (rode a seção 54 no Supabase)';t('mtB').disabled=true}}
+t('mtB').onclick=async()=>{t('mtB').disabled=true;try{const {data,error}=await sb.rpc('adv_teste_master',{p_ligar:!mtEst});if(error)throw new Error(error.message);say('mtM',data.ligado?('Ligado. '+data.liberados+' master(s) pendente(s) liberado(s).'):'Desligado. Novos masters passam pelo caminho completo.')}catch(e){say('mtM','❌ '+e.message,1)}mtLoad()};
+async function atualiza(){mtLoad();t('bAt').disabled=true;t('stamp').textContent='Atualizando…';
+  const {data,error}=await sb.rpc('arvore_plataforma');
+  if(error){t('stamp').textContent='';t('bAt').disabled=false;return t('lM').innerHTML='<p>'+esc(error.message)+' (rode o clinica.sql, seção 12)</p>'}
+  const T=data.totais,k=(n,l)=>`<div><b>${n}</b>${l}</div>`;
+  t('kp').innerHTML=k(T.masters,'masters')+k(T.clinicas,'clínicas')+k(T.saldo_tokens,'tokens em saldo dos masters')+k(T.consumo_30d,'consumo 30 dias');
+  const card=(a,b,c3)=>`<div class="it"><div class="r"><b>${esc(a)}</b><small>${esc(b||'')}</small></div><div class="row3">${c3.map(x=>`<div class="pill ok" style="text-align:center">${x[0]} ${x[1]}</div>`).join('')}</div></div>`;
+  t('lM').innerHTML=data.masters.length?data.masters.map(m=>card(m.nome,m.clinica||'sem clínica ainda',[[m.saldo,'tokens'],[m.consumo_30d,'em 30 dias']])).join(''):'<p>Nenhum master ativo.</p>';
+  await preco();await Promise.all([sols(),tarifas(),planos(),prontidao(),reqs(),pilotos(),creds(),metricas(),melh(),sup()]);
+  t('stamp').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR');t('bAt').disabled=false;try{localStorage.setItem('adv_visto',new Date().toISOString())}catch(e){}}
+t('bAt').onclick=atualiza;
+/* ---------- meu perfil ---------- */
+let PFADV={};
+function pfHero(){const h=t('heroPf');if(!h)return;h.innerHTML=PFADV.foto||PFADV.nome?(PFADV.foto?'<img src="'+PFADV.foto+'" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff">':'')+'<div style="color:#fff;font-size:13px;line-height:1.3"><b>'+esc(PFADV.nome||'')+'</b><br><span style="color:#cfe3ff">'+esc(PFADV.cargo||'')+'</span></div>':''}
+function pfFill(){t('pfNome').value=PFADV.nome||'';t('pfCargo').value=PFADV.cargo||'';t('pfMail').value=PFADV.mail||'';t('pfZap').value=PFADV.zap||'';t('pfEmp').value=PFADV.emp||'';t('pfDecl').value=PFADV.decl||'';t('pfFoto').src=PFADV.foto||'icons/logo-emblema.png';t('pfIaP').value=PFADV.ia_prov||'gemini';t('pfIaK').value=PFADV.ia_key||'';if(PFADV.ia_key){t('rKy').value=PFADV.ia_key;t('rPv').value=PFADV.ia_prov||'gemini'}pfHero()}
+async function perfilAdv(){try{const {data}=await sb.rpc('adv_perfil_get');PFADV=data||{}}catch(e){PFADV={}}pfFill()}
+function redimAdv(file,max){return new Promise((ok,er)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.onerror=()=>er(new Error('Não consegui ler essa imagem.'));im.src=URL.createObjectURL(file)})}
+async function pfSalva(extra){const o=Object.assign({},PFADV,{nome:t('pfNome').value.trim(),cargo:t('pfCargo').value.trim(),mail:t('pfMail').value.trim(),zap:t('pfZap').value.trim(),emp:t('pfEmp').value.trim(),decl:t('pfDecl').value.trim(),ia_prov:t('pfIaP').value,ia_key:t('pfIaK').value.trim(),atualizado:new Date().toISOString()},extra||{});
+  const {error}=await sb.rpc('adv_perfil_set',{perfil:o});if(error)throw error;PFADV=o;if(o.ia_key){t('rKy').value=o.ia_key;t('rPv').value=o.ia_prov||'gemini'}pfHero()}
+t('pfArq').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;say('pfMs','Processando a foto…');try{const u=await redimAdv(f,256);await pfSalva({foto:u});t('pfFoto').src=u;say('pfMs','✅ Foto atualizada.')}catch(er){say('pfMs','❌ '+er.message,1)}};
+t('pfSv').onclick=async()=>{t('pfSv').disabled=true;try{await pfSalva();say('pfMs','✅ Perfil salvo.')}catch(er){say('pfMs','❌ '+er.message,1)}t('pfSv').disabled=false};
+t('zPv').onclick=async()=>{say('zMs','');t('zCf').hidden=true;t('zRs').textContent='Calculando…';const {data,error}=await sb.rpc('zerar_previa',{manter:t('zMt').value});
+  if(error){t('zRs').textContent='';return say('zMs','❌ '+error.message,1)}
+  t('zRs').innerHTML='<b>Ficam:</b> '+esc((data.mantidos||[]).join(', '))+'<br><b>Contas a apagar: '+data.contas_a_apagar+'</b>'+((data.emails_a_apagar||[]).length?' ('+esc(data.emails_a_apagar.join(', '))+(data.contas_a_apagar>data.emails_a_apagar.length?', …':'')+')':'')+'<br>Laudos: '+data.laudos+' · Envios: '+data.envios+' · Casos: '+data.casos+' · Convites: '+data.convites+' · Pacientes: '+data.pacientes;t('zCf').hidden=false;t('zTx').value=''};
+
+
+
+const fetchRetry=async(u,o)=>{let r;for(let i=0;i<4;i++){r=await fetch(u,o);if(r.status!==503&&r.status!==429)return r;await new Promise(z=>setTimeout(z,2500*(i+1)))}return r};
+
+const ETX={convite:['convite enviado · aguardando cadastro','er'],cadastro:['cadastrando',''],calibracao:['fazendo a calibração',''],validacao:['calibração enviada · validar','er'],consulta:['consulta em andamento',''],analise:['consulta enviada · analisar','er'],tarefas:['fazendo as tarefas',''],ok_medico:['tarefas feitas · dar o ok','er'],reavaliacao:['reavaliação enviada · avaliar','er'],cadastrado:['cadastrado · aguardando triagem',''],enviou:['enviou · o piloto avalia',''],em_analise:['piloto analisando',''],devolvida:['devolvida · tarefas novas',''],convidado:['convite pendente','er'],ativo:['na ferramenta',''],na_clinica:['aguardando o piloto',''],encaminhado:['com o piloto: avaliar',''],reavaliar:['devolvido',''],em_tarefas:['tarefa pendente',''],concluido:['tarefa concluída · ok','ok'],alta:['alta · ok','ok']};
+let CM=[],RS=null,TU=0;
+async function consumoMed(){try{const {data,error}=await sb.rpc('adv_usuarios_resumo');if(error)throw error;CM=(data||{}).usuarios||[];TU=(data||{}).total_usados||0;
+ t('cmT').innerHTML='<div class="r"><b>Total no teste</b><span class="pill">'+TU+' tokens usados</span></div><small>'+CM.length+' usuário(s) cadastrado(s)</small>';
+ t('cmR').innerHTML=CM.length?CM.map(x=>{const e=ETX[x.etapa]||[x.etapa,''];return '<div class="it"><div class="r"><b>'+esc(x.nome)+'</b><span class="pill'+(x.etapa==='alta'?' ok':'')+'">'+(x.etapa==='alta'?'em uso':esc(e[0]))+'</span></div><small>'+esc(x.email)+' · '+(x.ia?'IA própria ok':'sem IA ainda')+' · '+(x.calibrado?'calibrado':'sem calibração')+' · '+x.usados+' tokens usados</small></div>'}).join(''):'<p>Ninguém entrou ainda. Gere um link acima.</p>';prep()}catch(e){t('cmR').innerHTML='<p>'+esc(e.message||e)+'</p>'}}
+function prep(){const I=[[!!(RS||{}).clinica,'Clínica criada sozinha','Já vem embutida no Advanced.'],[CM.length>0,'Usuário cadastrado','Gere o link em "Convidar usuário" e mande pelo WhatsApp. Ele cria a conta com o e-mail do convite.'],[CM.some(x=>x.ia),'IA própria do usuário','Cada usuário cola a chave dele no cadastro ou no botão Status. Sem a chave o Ad não conversa. Nada usa chave da plataforma.'],[CM.some(x=>x.calibrado),'Calibração da voz','O usuário faz todas as tarefas guiadas pelo Ad. Ao confirmar o envio, o espaço dele é liberado na hora.'],[TU>0,'Uso com consumo contado','Quando o usuário conversa ou treina, os tokens aparecem aqui. Só contagem, sem valor.']];
+ t('prR').innerHTML=I.map((x,i)=>'<div class="it"><div class="r"><b>'+(x[0]?'✔':'○')+' '+(i+1)+'. '+x[1]+'</b></div><small>'+x[2]+'</small></div>').join('')}
+
+const PCSW=[['pc_ativo','Elayon PC ligado para todos','Desligado: ninguém treina nem usa o PC.'],['treino_pulavel','Treino pode ser pulado (teste)','Liga o botão "Pular exercício" no Vibes. Use só em teste.'],['desktop_ativo','Área de trabalho (3 celulares) ligada','Desligado: ninguém abre a área de trabalho nem importa módulos.'],['chat_global','Chat de IA global','Desligado: o dashboard fica sem o chat.'],['mechanics_real','Mechanics real (ponte ligada)','Desligado: comandos só no simulador. Ligado: o PC envia à ponte do PC ou do terceiro celular.']];
+async function pcAdv(){try{const {data,error}=await sb.rpc('adv_pc_resumo');if(error)throw error;const g=data.cfg||{},us=data.usuarios||[];
+ t('pcCfg').innerHTML=PCSW.map(x=>'<label class="it" style="cursor:pointer"><div class="r"><b>'+x[1]+'</b><input type="checkbox" data-k="'+x[0]+'" '+(g[x[0]]?'checked':'')+' style="width:auto"></div><small>'+x[2]+'</small></label>').join('');
+ t('pcCfg').innerHTML+='<label class="it"><div class="r"><b>Mínimo de segundos para a análise de saúde total</b><input id="pcMin" type="number" min="3" max="120" value="'+(g.analise_min_s||10)+'" style="width:90px"></div><small>Só áudios deste tamanho (ou maiores) fazem a análise completa e gastam tokens. Padrão: 10 s.</small></label>';
+ t('pcT').innerHTML='<div class="r"><b>Consumo do Elayon PC</b><span class="pill">'+(data.tokens_pc_total||0)+' tokens</span></div>';
+ t('pcU').innerHTML=us.length?us.map(u=>'<div class="it"><div class="r"><b>'+esc(u.nome)+'</b><span class="pill'+(u.pc_liberado?' ok':'')+'">'+(u.pc_liberado?'PC liberado':u.vibes_ok?'treino feito':(u.etapa==='alta'?'treino '+u.passo+'/'+data.total_passos:'ainda não apto'))+'</span></div><small>'+esc(u.email)+' · chat '+u.chats+' · comandos '+u.comandos+' · módulos '+(u.modulos||0)+' · rotinas '+(u.rotinas||0)+' · análises '+(u.analises||0)+' · '+u.tokens_pc+' tokens</small><div class="row2"><button class="b g sm" data-pa="liberar" data-e="'+esc(u.email)+'">Liberar</button><button class="b g sm" data-pa="bloquear" data-e="'+esc(u.email)+'">Bloquear PC</button></div><button class="b g sm" data-pa="resetar" data-e="'+esc(u.email)+'">Zerar treino deste usuário</button></div>').join(''):'<small>Nenhum usuário ainda.</small>'}catch(e){t('pcCfg').innerHTML='<small>Rode o SQL da seção 83 para ligar este painel. '+esc(e.message||e)+'</small>'}}
+document.addEventListener('change',async ev=>{if(ev.target&&ev.target.id==='pcMin'){const {error}=await sb.rpc('adv_pc_config',{p_cfg:{analise_min_s:parseInt(ev.target.value,10)||10}});say('mPc',error?'❌ '+error.message:'Mínimo da análise total: '+ev.target.value+' s',!!error);return}const k=ev.target&&ev.target.dataset&&ev.target.dataset.k;if(!k||!PCSW.some(x=>x[0]===k))return;const o={};o[k]=ev.target.checked;const {error}=await sb.rpc('adv_pc_config',{p_cfg:o});say('mPc',error?'❌ '+error.message:'Salvo: '+k+' = '+(ev.target.checked?'ligado':'desligado'),!!error)});
+document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-pa]');if(!b)return;b.disabled=true;const {error}=await sb.rpc('adv_pc_acao',{p_email:b.dataset.e,p_acao:b.dataset.pa});say('mPc',error?'❌ '+error.message:'Feito: '+b.dataset.pa+' · '+b.dataset.e,!!error);await pcAdv()});
+async function clinica(){try{await sb.rpc('adv_garantir_clinica')}catch(e){}try{consumoMed()}catch(e){}try{pcAdv()}catch(e){}const {data,error}=await sb.rpc('adv_clinica_resumo');if(error){t('clR').innerHTML='<p>'+esc(error.message)+'</p>';return}RS=data;try{prep()}catch(e){}const c=(data||{}).clinica,P=((data||{}).pilotos||[]).filter(p=>p.status==='ativo');
+ t('clR').innerHTML=(c?'<div class="it"><div class="r"><b>'+esc(c.nome)+'</b><span class="pill ok">ativa</span></div><small>Código '+esc(c.codigo)+' · '+P.length+' piloto(s)</small></div>':'<div class="it"><b>Sem clínica ainda.</b><small>Rode o SQL de cadastro do dono.</small></div>')+P.map(p=>'<div class="it"><div class="r"><b>'+esc(p.nome)+'</b><span class="pill '+(p.status==='ativo'?'ok':'')+'">'+esc(p.status)+'</span></div><small>'+esc(p.email||'')+' · '+(p.tokens==null?'':p.tokens+' tokens · ')+(p.usuarios||[]).length+' usuário(s)</small>'+(p.usuarios||[]).map(u=>{const e=ETX[u.etapa]||[u.etapa,''];return '<div class="r" style="padding:5px 0;border-top:1px solid #dbe4f0"><span>Usuário '+String(u.n).padStart(2,'0')+(u.nome?' · '+esc(u.nome):'')+'<small style="display:block">'+(u.laudo?'laudo entregue':'sem laudo')+(u.tarefas?' · tarefas '+(u.feitas||0)+'/'+u.tarefas:'')+'</small></span><span class="pill '+e[1]+'">'+e[0]+'</span></div>'}).join('')+'</div>').join('')}
+t('clB').onclick=clinica;
+t('cuB').onclick=async()=>{const n=t('cuN').value.trim(),e=t('cuE').value.trim().toLowerCase();if(n.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return say('cuMsg','Informe o nome e um e-mail válido.',1);
+  const rc=await sb.rpc('adv_convidar_pesquisador',{p_nome:n,p_email:e});if(rc.error||!rc.data)return say('cuMsg','Não consegui gerar o convite: '+((rc.error&&rc.error.message)||'tente de novo')+'. Rode a seção 76 no Supabase.',1);
+  const lk=location.origin+'/app-usuario.html?c='+encodeURIComponent(rc.data.codigo)+'&e='+encodeURIComponent(e)+'&n='+encodeURIComponent(n),tx='Olá, '+n+'. Você foi convidado para testar o Elayon Health. Abra '+lk+' e crie o seu acesso com o e-mail '+e+'. Vai pedir uma chave de IA gratuita (a IA é sua), e o Ad guia você em cada passo.';
+  say('cuMsg','Link gerado para '+n+'.');const r=t('cuR');r.style.display='grid';
+  r.innerHTML='<div class="it"><small style="word-break:break-all">'+esc(lk)+'</small><a class="b" style="margin-top:8px" target="_blank" href="https://wa.me/?text='+encodeURIComponent(tx)+'">📲 Enviar pelo WhatsApp</a><button class="b g" id="cuCp" style="margin-top:6px">Copiar a mensagem</button></div>';
+  t('cuCp').onclick=()=>{try{navigator.clipboard.writeText(tx);say('cuMsg','Mensagem copiada.')}catch(x){}}};
+
+
+let PE=false;const peUI=d=>{PE=!!(d&&d.ligada);t('peS').textContent=PE?'LIBERADA':'BLOQUEADA';t('peS').className='pill '+(PE?'ok':'er');t('peB').textContent=PE?'Encerrar a fase de pesquisa':'Liberar pesquisa interna e assumir a responsabilidade';t('peB').dataset.arm='0';t('peT').textContent=PE&&d.termo?d.termo:''};
+const peLoad=async()=>{try{const {data}=await sb.rpc('adv_pesquisa_status');peUI(data)}catch(e){peUI(null)}};peLoad();
+t('peB').onclick=async()=>{const b=t('peB');if(!PE&&b.dataset.arm!=='1'){if(t('peN').value.trim().length<5)return say('peM','Escreva o seu nome completo.',1);b.dataset.arm='1';b.textContent='Confirme: assumo a responsabilidade. Toque de novo';return}const {data,error}=await sb.rpc('adv_pesquisa_ligar',{p_nome:t('peN').value,p_ligar:!PE});if(error)return say('peM','❌ '+error.message,1);peUI(data);say('peM',PE?'Pesquisa interna liberada. Os pilotos já podem gerar treinos para os usuários.':'Fase encerrada. A trava voltou.')};
+let CB=false;const cbUI=()=>{t('cbS').textContent=CB?'LIBERADA':'BLOQUEADA';t('cbS').className='pill '+(CB?'ok':'er');t('cbB').textContent=CB?'Bloquear a venda':'Liberar a venda de tokens';t('cbB').dataset.arm='0'};
+(async()=>{try{const {data}=await sb.rpc('cobranca_ativa');CB=!!data}catch(e){}cbUI()})();
+t('cbB').onclick=async()=>{const b=t('cbB');if(!CB&&b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirme: CEP aprovado e contador de acordo? Toque de novo';return}const {error}=await sb.rpc('adv_cobranca',{p_ligar:!CB});if(error)return say('fiM','❌ '+error.message,1);CB=!CB;cbUI()};
+let FIS=[];const reais=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+t('fiB').onclick=async()=>{say('fiM','Carregando…');const {data,error}=await sb.rpc('adv_relatorio_fiscal',{p_ini:t('fiI').value||null,p_fim:t('fiF').value||null});if(error)return say('fiM','❌ '+error.message,1);FIS=data||[];say('fiM',FIS.length+' pedido(s) pago(s).');t('fiC').hidden=!FIS.length;
+ t('fiR').innerHTML=FIS.map(x=>`<div class="it"><div class="r"><b>${esc(x.pagador)}</b><span class="pill ${x.dados_ok?(x.nf_numero?'ok':''):'er'}">${x.nf_numero?'nota '+esc(x.nf_numero):x.dados_ok?'falta nota':'sem dados fiscais'}</span></div><small>${reais(x.valor_centavos)} · ${x.tokens} tokens · ${new Date(x.pago_em).toLocaleDateString('pt-BR')}${x.dados_ok?' · '+esc(x.tipo).toUpperCase()+' '+esc(x.documento)+' · '+esc(x.razao):''}</small><input placeholder="Referência do Pix" data-px="${x.id}" value="${esc(x.pix_ref||'')}"><input placeholder="Número da nota fiscal" data-nf="${x.id}" value="${esc(x.nf_numero||'')}"><button class="b g sm" data-sv="${x.id}">Salvar</button></div>`).join('')};
+t('fiR').onclick=async e=>{const id=(e.target.dataset||{}).sv;if(!id)return;const px=document.querySelector('[data-px="'+id+'"]').value,nf=document.querySelector('[data-nf="'+id+'"]').value;const {error}=await sb.rpc('adv_registrar_pedido_fiscal',{p_pedido:id,p_pix:px,p_nf:nf});say('fiM',error?'❌ '+error.message:'Salvo.',!!error);if(!error)t('fiB').click()};
+t('fiC').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const h=['data_pagamento','pagador','tipo_doc','documento','razao_social','endereco','email_nota','tokens','valor_reais','pix','nota_fiscal'];const L=[h.join(';')].concat(FIS.map(x=>[new Date(x.pago_em).toLocaleDateString('pt-BR'),x.pagador,x.tipo,x.documento,x.razao,x.endereco,x.email_nf,x.tokens,(x.valor_centavos/100).toFixed(2).replace('.',','),x.pix_ref,x.nf_numero].map(q).join(';')));const b=new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='fiscal-elayon.csv';l.click();URL.revokeObjectURL(u)};
+t('ctLs').onclick=async()=>{const r=t('ctRs');r.textContent='Carregando…';const {data,error}=await sb.rpc('advanced_contas');if(error){r.textContent='❌ '+error.message;return}const L=data||[],por={};L.forEach(x=>por[x.papel]=(por[x.papel]||0)+1);const d=v=>v?new Date(v).toLocaleDateString('pt-BR'):'';r.innerHTML='<b>'+L.length+' conta(s)</b> · '+Object.keys(por).map(k=>esc(k)+': '+por[k]).join(' · ')+'<div style="margin-top:8px">'+L.map(x=>'<div style="padding:7px 0;border-top:1px solid #d5e6ea"><b>'+esc(x.email)+'</b> · '+esc(x.papel)+'<br><small>'+esc(x.nome||'sem nome')+(x.clinica?' · '+esc(x.clinica):'')+' · criada em '+d(x.criado)+(x.ultimo_acesso?' · último acesso '+d(x.ultimo_acesso):'')+(x.calibrado?' · calibrou':'')+'</small></div>').join('')+'</div>'};
+t('zGo').onclick=async()=>{if(!t('zTx').value.trim())return say('zMs','Digite a senha.',1);t('zGo').disabled=true;say('zMs','Zerando…');
+  const {data,error}=await sb.rpc('zerar_tudo',{manter:t('zMt').value,senha:t('zTx').value.trim()});t('zGo').disabled=false;
+  if(error)return say('zMs','❌ '+error.message,1);t('zCf').hidden=true;t('zRs').textContent='';say('zMs','✅ Plataforma zerada: '+data.contas_removidas+' conta(s) removida(s).'+(data.arquivos!=='ok'?' Os PDFs antigos ficaram no armazenamento (sem acesso); apague em Storage se quiser.':''));atualiza()};
+t('rmGo').onclick=async()=>{const em=t('rmEm').value.trim();if(!em)return say('rmMs','Digite o e-mail.',1);if(t('rmGo').dataset.arm!==em){t('rmGo').dataset.arm=em;t('rmGo').textContent='Confirmar remoção';return say('rmMs','Toque de novo para remover '+em+' e tudo que é dele.',1)}
+  t('rmGo').dataset.arm='';t('rmGo').textContent='Remover';const {error}=await sb.rpc('remover_conta',{email:em,confirma:'REMOVER'});if(error)return say('rmMs','❌ '+error.message,1);say('rmMs','✅ Conta removida.');t('rmEm').value='';atualiza()};
+
+t('zDc').onclick=async()=>{const b=t('zDc');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo para desconectar todos';return}b.dataset.arm='';b.textContent='Desconectar todos (sem apagar)';const {data,error}=await sb.rpc('desconectar_todos',{manter:''});say('zMs',error?'❌ '+error.message:'✅ Todos desconectados ('+((data||{}).sessoes||0)+' sessões). Só a sua continua.',!!error)};
+async function sols(){const {data,error}=await sb.rpc('sols_listar');if(error)return t('lS').innerHTML='<p>'+esc(error.message)+'</p>';
+  SOL=data||[];const ab=SOL.filter(s=>s.status==='pendente'||s.status==='validada');
+  t('lS').innerHTML=ab.length?ab.map(s=>`<div class="it"><div class="r"><b>${esc(s.titulo)}</b><span class="pill ${s.status==='validada'?'ok':''}">${s.status}</span></div><small>${esc(s.autor_nome||'Master')} • ${s.tipo} • ${String(s.criado).slice(0,10)}</small>${s.texto?'<p>'+esc(s.texto)+'</p>':''}
+  <input data-rs="${s.id}" placeholder="Resposta ao master" value="${esc(s.resposta||'')}"><div class="row3"><button class="b sm" data-st="validada" data-id="${s.id}">Validar</button><button class="b g sm" data-st="feita" data-id="${s.id}">Feita</button><button class="b g sm" data-st="recusada" data-id="${s.id}">Recusar</button></div></div>`).join(''):'<p>Caixa vazia.</p>'}
+t('lS').onclick=async e=>{const d=e.target.dataset||{};if(!d.st)return;const r=document.querySelector(`[data-rs="${d.id}"]`).value.trim();
+  const {error}=await sb.rpc('sol_decidir',{id:d.id,status:d.st,resposta:r||''});if(error)return say('mS','❌ '+error.message,1);say('mS','Atualizado.');sols()};
+async function tarifas(){const {data,error}=await sb.rpc('tarifas_listar');if(error)return t('lT').innerHTML='<p>'+esc(error.message)+'</p>';
+  t('lT').innerHTML=(data||[]).map(x=>`<div class="it"><div class="r"><b>${esc(TNOM[x.motivo]||x.descricao||x.motivo)}</b><small>${esc(x.motivo)}</small></div><div class="row2"><input data-tq="${x.motivo}" inputmode="numeric" value="${x.qtd}"><button class="b g sm" data-ts="${x.motivo}">Salvar</button></div></div>`).join('')}
+t('lT').onclick=async e=>{const m=(e.target.dataset||{}).ts;if(!m)return;const v=parseInt(document.querySelector(`[data-tq="${m}"]`).value,10);if(!(v>=0))return say('mT','Valor inválido.',1);
+  const {error}=await sb.rpc('definir_tarifa',{p_motivo:m,p_qtd:v});say('mT',error?'❌ '+error.message:'Tarifa salva.',!!error)};
+async function planos(){const {data,error}=await sb.rpc('planos_listar');if(error)return t('lP').innerHTML='<p>'+esc(error.message)+'</p>';
+  t('lP').innerHTML=(data||[]).length?data.map(p=>`<div class="it"><div class="r"><b>${esc(p.nome)}</b><span class="pill ${p.ativo?'ok':'er'}">${p.ativo?'ativo':'oculto'}</span></div><small>${p.publico} • ${p.modelo}${p.pos_pago?' pós-pago (limite '+p.limite_pos+')':' pré-pago'} • ${p.tokens} tokens${p.desconto_pct?' • '+p.desconto_pct+'% off':''} • ${PRECO?brl(Math.round(p.tokens*PRECO*(1-p.desconto_pct/100))):'preço a definir'}${p.descricao?' • '+esc(p.descricao):''}</small><button class="b g sm" data-pa="${p.id}" data-v="${p.ativo?0:1}">${p.ativo?'Ocultar':'Mostrar'}</button></div>`).join(''):'<p>Nenhum plano ainda. Crie o primeiro abaixo.</p>'}
+t('lP').onclick=async e=>{const d=e.target.dataset||{};if(!d.pa)return;await sb.rpc('plano_ativo',{id:d.pa,ativo:d.v==='1'});planos()};
+t('bPl').onclick=async()=>{const n=t('pN').value.trim(),pos=t('pPo').value==='1',tk=parseInt(t('pTk').value||'0',10),ds=parseInt(t('pDs').value||'0',10),li=parseInt(t('pLi').value||'2000',10);
+  if(!n||!(tk>=0)||(tk===0&&!pos)||!(ds>=0&&ds<=100))return say('mP','Preencha nome e tokens (zero só no pós-pago), desconto de 0 a 100.',1);
+  const {error}=await sb.rpc('plano_criar',{nome:n,publico:t('pPu').value,modelo:t('pMo').value,pos_pago:pos,tokens:tk,desconto_pct:ds,limite_pos:li,descricao:t('pDe').value.trim()});if(error)return say('mP','❌ '+error.message,1);
+  t('pN').value=t('pTk').value=t('pDs').value=t('pLi').value=t('pDe').value='';say('mP','Plano criado.');planos()};
+async function audBaixa(){const {data,error}=await sb.rpc('auditoria_periodo',{dias:0,limite:100000});if(error){say('aMs','❌ '+error.message,1);return null}if(!(data||[]).length){say('aMs','Nada a baixar.');return null}
+  const q=v=>'"'+String(v==null?'':typeof v==='object'?JSON.stringify(v):v).replace(/"/g,'""')+'"';const csv='\ufeffid;quando;quem;acao;detalhe\n'+data.map(a=>[a.id,a.criado,a.quem,a.acao,a.detalhe].map(q).join(';')).join('\n');
+  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download='auditoria-elayon-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return data}
+t('aBa').onclick=async()=>{const d=await audBaixa();if(d)say('aMs','✅ '+d.length+' registros salvos no aparelho (Downloads).')};
+t('aBx').onclick=async()=>{const b=t('aBx');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Toque de novo: baixa e apaga do banco';return}
+  b.dataset.arm='';b.textContent='Baixar e limpar';const data=await audBaixa();if(!data)return;
+  const mx=Math.max(...data.map(a=>+a.id));const r=await sb.rpc('auditoria_limpar_ate',{ate:mx});if(r.error)return say('aMs','❌ Baixou, mas não limpou: '+r.error.message,1);say('aMs','✅ '+data.length+' registros salvos no aparelho (Downloads) e apagados do banco.')}
+
+/* ---------- abas ---------- */
+t('abas').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('#abas .tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.ab').forEach(x=>x.classList.toggle('on',x.id==='ab-'+b.dataset.ab));try{history.replaceState(null,'','#'+b.dataset.ab)}catch(_){}};
+const TIPO={medico:'Piloto (médico)',orientador:'Piloto orientador',clinica:'Clínica',master:'Master',advanced:'Advanced'};
+const copia=async x=>{try{await navigator.clipboard.writeText(x);return true}catch(e){return false}};
+/* ---------- requisições ---------- */
+
+let ARQ=[],VA=false;
+const isArq=(tp,k)=>ARQ.some(x=>x.tipo===tp&&x.chave===String(k));
+async function loadArq(){const {data}=await sb.rpc('adv_arquivados');ARQ=data||[]}
+const arqB=(tp,k)=>`<button class="b g sm" data-aq="${tp}|${esc(String(k))}|${isArq(tp,k)?0:1}">${isArq(tp,k)?'Desarquivar':'Arquivar'}</button>`;
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-aq],[data-rv]');if(!b)return;
+  if(b.dataset.aq){const [tp,k,on]=b.dataset.aq.split('|');b.disabled=true;const {error}=await sb.rpc('adv_arquivar',{tipo:tp,chave:k,on:on==='1'});if(error){b.disabled=false;return say('aqM','❌ '+error.message,1)}await loadArq();masters();reqs();return}
+  if(b.dataset.rv){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.dataset.t0=b.textContent;b.textContent='Toque de novo para revogar';return}const [tp,k]=b.dataset.rv.split('|');b.disabled=true;const {error}=await sb.rpc('adv_revogar',{tipo:tp,chave:k});if(error){b.disabled=false;return say('aqM','❌ '+error.message,1)}say('aqM','✅ Revogado. Fica registrado na auditoria.');masters();reqs();atualiza()}});
+t('vArq').onchange=e=>{VA=e.target.checked;masters();reqs()};
+t('aqC').onclick=async()=>{const {data,error}=await sb.rpc('adv_arquivar_concluidos');say('aqM',error?'❌ '+error.message:'✅ Arquivados: '+((data||{}).convites||0)+' convite(s) e '+((data||{}).pedidos||0)+' pedido(s).',!!error);await loadArq();masters();reqs()};
+async function reqs(){await loadArq();const {data,error}=await sb.rpc('master_pedidos_lista');
+  if(error){t('lRq').innerHTML='<p>'+esc(error.message)+' (rode o clinica_limpo.sql)</p>';return}
+  const L=(data||[]).filter(x=>VA||!isArq('pedido',x.user)),pend=L.filter(x=>!x.liberado_em&&(!x.cadastro_liberado_em||x.credencial_pedida_em)).length;t('bdgReq').hidden=!pend;t('bdgReq').textContent=pend;
+  const et=q=>q.liberado_em?['credencial liberada','ok']:q.credencial_pedida_em?['pediu a credencial','']:q.cadastro_liberado_em?['em treinamento '+(q.treino_ok?'(concluído)':''),'ok']:['cadastro aguardando você',''];
+  t('lRq').innerHTML=L.length?L.map(q=>{const k=q.dados||{},e=et(q);return `<div class="it"><div class="r"><b>${esc(k.razao||q.nome)}</b><span class="pill ${e[1]}">${e[0]}</span></div>
+  <small>${esc(q.email||'')} • ${esc(k.documento||'')} • ${esc(k.responsavel||'')} • ${esc(k.whatsapp||'')}${k.endereco?' • '+esc(k.endereco):''}</small>
+  <small>Contrato ${esc(q.versao||'')} assinado por ${esc(q.aceito_nome||'')} em ${String(q.aceito_em||'').slice(0,10).split('-').reverse().join('/')}</small>
+  ${q.liberado_em?'':!q.cadastro_liberado_em?`<button class="b sm" data-libc="${q.user}">✅ Liberar cadastro (entra no treinamento)</button>`:q.credencial_pedida_em?`<button class="b sm" data-lib="${q.user}">🔑 Liberar credencial de master</button>`:'<small>Aguardando o master concluir o treinamento e pedir a credencial.</small>'}${q.liberado_em?arqB('pedido',q.user):''}</div>`}).join(''):'<p>Nenhum master enviou documentos ainda.</p>'}
+t('lRq').onclick=async e=>{const dd=e.target.dataset||{};if(dd.libc){e.target.disabled=true;const r0=await sb.rpc('master_liberar_cadastro',{user:dd.libc});if(r0.error){e.target.disabled=false;return say('mRq','❌ '+r0.error.message,1)}say('mRq','✅ Cadastro liberado. O master entra no treinamento da clínica.');reqs();return}const u=dd.lib;if(!u)return;e.target.disabled=true;const {error}=await sb.rpc('master_liberar',{user:u});if(error){e.target.disabled=false;return say('mRq','❌ '+error.message,1)}say('mRq','✅ Credencial liberada. O app do master abre a criação da clínica.');reqs();masters();atualiza()};
+/* ---------- melhorias e suporte ---------- */
+const FNOME={master:'Clínica e master',consultorio:'Consultório (médico)',piloto:'Laudo e calibração (piloto)',paciente:'App do paciente',cockpit:'Cockpit',geral:'Geral'};
+async function melh(){const {data,error}=await sb.rpc('melhorias_listar');if(error)return t('lMl').innerHTML='<p>'+esc(error.message)+' (rode o clinica_limpo.sql)</p>';
+  const L=data||[],ab=L.filter(x=>x.status==='nova'||x.status==='analisando'),n=L.filter(x=>x.status==='nova').length;t('bdgMel').hidden=!n;t('bdgMel').textContent=n;
+  const por={};L.filter(x=>x.status!=='arquivada'&&(VA||x.status!=='feita')).forEach(x=>{(por[x.ferramenta]=por[x.ferramenta]||[]).push(x)});
+  t('lMl').innerHTML=Object.keys(por).length?Object.keys(por).map(f=>`<div><h3>${esc(FNOME[f]||f)} (${por[f].length})</h3>`+por[f].map(x=>`<div class="it"><div class="r"><span class="pill ${x.status==='feita'?'ok':''}">${x.status}</span><small>${esc(x.master||'—')} • ${esc(x.papel||'')} • ${String(x.criado).slice(0,10)}</small></div><p>${esc(x.texto)}</p><input data-mr="${x.id}" placeholder="Resposta (opcional)" value="${esc(x.resposta||'')}"><div class="row3"><button class="b g sm" data-ms="analisando" data-id="${x.id}">Analisando</button><button class="b sm" data-ms="feita" data-id="${x.id}">Feita</button><button class="b g sm" data-ms="arquivada" data-id="${x.id}">Arquivar</button></div></div>`).join('')+'</div>').join(''):'<p>Nenhum pedido de melhoria.</p>'}
+t('lMl').onclick=async e=>{const d=e.target.dataset||{};if(!d.ms)return;e.target.disabled=true;const r=document.querySelector(`[data-mr="${d.id}"]`).value.trim();const {error}=await sb.rpc('melhoria_decidir',{id:d.id,status:d.ms,resposta:r});if(error){e.target.disabled=false;return say('mMl','❌ '+error.message,1)}melh()};
+async function sup(){const {data}=await sb.rpc('suporte_get');t('suZ').value=(data&&data.whatsapp)||''}
+t('suS').onclick=async()=>{const {error}=await sb.rpc('suporte_definir',{whatsapp:t('suZ').value});say('suM',error?'❌ '+error.message:'✅ Número salvo.',!!error)};
+/* ---------- pilotos ---------- */
+async function pilotos(){const {data,error}=await sb.rpc('lista_pilotos');
+  if(error){t('lPa').innerHTML=t('lPc').innerHTML='<p>'+esc(error.message)+'</p>';return}
+  const A=data.autonomos||[],C=data.clinicas||[];
+  t('lPa').innerHTML=A.length?A.map(a=>`<div class="it"><div class="r"><b>${esc(a.nome)}</b><span class="pill ok">${a.laudos} laudo(s)</span></div><small>${esc(a.email||'')}${a.contrato?' • contrato: '+esc(a.contrato):''}${a.desde?' • ativo desde '+String(a.desde).slice(0,10):''}</small></div>`).join(''):'<p>Nenhum piloto autônomo.</p>';
+  const vistoStr=(()=>{try{return localStorage.getItem('adv_visto')||''}catch(e){return ''}})(),visto=vistoStr?new Date(vistoStr):null;
+  const novo=d=>visto&&d&&new Date(d)>visto?'<span class="nv">novo</span>':'';
+  const fmt=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
+  const porMaster={};C.forEach(c=>{(porMaster[c.master]=porMaster[c.master]||[]).push(c)});
+  let nCl=0,nPi=0;C.forEach(c=>{if(visto&&new Date(c.criada)>visto)nCl++;(c.pilotos||[]).forEach(p=>{if(visto&&new Date(p.desde)>visto)nPi++})});
+  t('dNovos').textContent=visto?'Desde o último refresh ('+visto.toLocaleString('pt-BR').slice(0,17)+'): '+nCl+' clínica(s) nova(s) e '+nPi+' piloto(s) novo(s).':'Primeiro refresh neste aparelho: a partir de agora o que chegar aparece marcado como novo.';
+  window.__novosRede={nCl,nPi};
+  t('lPc').innerHTML=C.length?Object.keys(porMaster).sort().map(m=>`<div class="it"><div class="r"><b>👤 ${esc(m)}</b><small>${porMaster[m].length} clínica(s)</small></div>${porMaster[m].map(c=>`<div class="it" style="background:#f7fcfd"><div class="r"><b>${esc(c.nome)}${novo(c.criada)}</b><small>criada em ${fmt(c.criada)}</small></div>
+  <div class="row3"><div class="pill ok" style="text-align:center">${c.qtd_pilotos} pilotos</div><div class="pill ${c.pendentes?'':'ok'}" style="text-align:center">${c.pendentes} pendentes</div><div class="pill ok" style="text-align:center">${c.laudos} laudos</div></div>
+  <small>Responsável: ${esc(c.dono||'—')}</small>${(c.pilotos||[]).length?'<small>'+c.pilotos.map(p=>esc(p.nome)+(p.registro?' ('+esc(p.registro)+')':'')+novo(p.desde)).join(' · ')+'</small>':''}</div>`).join('')}</div>`).join(''):'<p>Nenhuma clínica cadastrada ainda.</p>'}
+/* ---------- credenciais ---------- */
+async function creds(){const {data,error}=await sb.rpc('credenciais_adv');
+  if(error)return t('lCr').innerHTML='<p>'+esc(error.message)+'</p>';
+  const L=(data||[]).filter(c=>c.papel!=='advanced');
+  t('lCr').innerHTML=L.length?L.map(c=>`<div class="it"><div class="r"><b>${TIPO[c.papel]||c.papel}${c.emitida_para?' · '+esc(c.emitida_para):''}</b><span class="pill ${!c.ativo?'er':c.usada?'ok':''}">${!c.ativo?(c.substituida_por?'substituída':'desativada'):c.usada?'ativada':'aguardando'}</span></div>
+  <div class="cod">${esc(c.codigo)}</div><small>${c.reservada_para?'reservada para '+esc(c.reservada_para):'sem conta reservada'}${c.usada_por?' • usada por '+esc(c.usada_por):''}${c.substituida_por?' • nova: '+esc(c.substituida_por):''}</small>
+  ${c.ativo?`<div class="row2"><input data-em="${esc(c.codigo)}" placeholder="e-mail da conta nova (opcional)"><button class="b g sm" data-re="${esc(c.codigo)}">♻️ Reemitir</button></div><button class="b g sm" data-cp="${esc(c.codigo)}">Copiar código</button>`:''}</div>`).join(''):'<p>Nenhuma credencial emitida.</p>'}
+t('lCr').onclick=async e=>{const d=e.target.dataset||{};
+  if(d.cp)return say('mCr',(await copia(d.cp))?'Código copiado.':'Copie manualmente: '+d.cp);
+  if(d.re){const em=document.querySelector(`[data-em="${d.re}"]`).value.trim();
+    if(!confirm('Reemitir desativa a credencial antiga'+(em?' e reserva a nova para '+em:'')+'. Continuar?'))return;
+    const {data,error}=await sb.rpc('reemitir_credencial',{p_codigo:d.re,p_email:em});if(error)return say('mCr','❌ '+(/conta_nao_encontrada/.test(error.message)?'Não achei uma conta com esse e-mail.':error.message),1);
+    say('mCr','Nova credencial: '+data);creds();reqs()}};
+t('bEm').onclick=async()=>{const n=t('eN').value.trim();if(!n)return say('mEm','Escreva o nome.',1);
+  const {data,error}=await sb.rpc('emitir_credencial',{p_papel:t('eP').value,p_para:n});if(error)return say('mEm','❌ '+error.message,1);
+  t('eCod').textContent=data;say('mEm','Gerada. Entregue à pessoa; ela ativa na trilha, depois do treinamento.');t('eN').value='';creds()};
+/* ---------- métricas ---------- */
+async function metricas(){const {data,error}=await sb.rpc('metricas_plataforma');
+  if(error)return t('lMe').innerHTML='<p>'+esc(error.message)+'</p>';
+  const r=data.requisicoes,c=data.credenciais,tr=data.treinamentos,l=data.laudos;
+  const pct=(a,b)=>b?Math.round(100*a/b)+'%':'—';
+  const it=(a,b)=>`<div class="it" style="padding:8px"><div class="r"><span>${a}</span><b>${b}</b></div></div>`;
+  t('lMe').innerHTML=it('Requisições (pendentes / habilitadas / recusadas)',`${r.total} (${r.pendentes} / ${r.habilitadas} / ${r.recusadas})`)
+   +it('Credenciais ativadas sobre emitidas',`${c.ativadas} de ${c.emitidas} · ${pct(c.ativadas,c.emitidas)}`)
+   +it('Tempo médio da emissão até a ativação',c.horas_ate_ativar==null?'—':c.horas_ate_ativar+' h')
+   +it('Treinamentos concluídos (piloto / clínica / master)',`${tr.piloto} / ${tr.clinica} / ${tr.master}`)
+   +it('Laudos enviados → certificados',`${l.enviados} → ${l.certificados} · ${pct(l.certificados,l.enviados)}`)
+   +it('Tempo médio de certificação',l.horas_ate_certificar==null?'—':l.horas_ate_certificar+' h')
+   +it('Tokens consumidos em 30 dias',data.tokens.consumo_30d)}
+
+/* ---------- Uso, cobrança, relatório ---------- */
+let GR='dia',MT='tokens',SER=[];
+const NMT={tokens:'Tokens',laudos:'Laudos',consultas:'Consultas',usuarios:'Usuários ativos'};
+function barras(ser,m,w,h){const v=ser.map(x=>+x[m]||0),mx=Math.max(1,...v),bw=w/ser.length;
+  return `<svg viewBox="0 0 ${w} ${h+22}" style="width:100%;height:auto"><line x1="0" y1="${h}" x2="${w}" y2="${h}" stroke="#cbd5e1"/>`+v.map((y,i)=>{const bh=Math.round(y/mx*(h-14));return `<rect x="${(i*bw+bw*.15).toFixed(1)}" y="${h-bh}" width="${(bw*.7).toFixed(1)}" height="${bh}" rx="2" fill="#0e7490"/>${y?`<text x="${(i*bw+bw/2).toFixed(1)}" y="${h-bh-3}" font-size="9" text-anchor="middle" fill="#334155">${y}</text>`:''}`}).join('')
+   +[0,ser.length-1].map(i=>`<text x="${i?w:0}" y="${h+14}" font-size="9" text-anchor="${i?'end':'start'}" fill="#64748b">${ser[i].p.slice(GR==='ano'?0:GR==='mes'?0:5,GR==='ano'?4:GR==='mes'?7:10)}</text>`).join('')+'</svg>'}
+function desenha(){if(!SER.length){t('gUso').innerHTML='<p>Sem dados.</p>';return}t('gUso').innerHTML=barras(SER,MT,320,150);
+  const tot=SER.reduce((a,x)=>a+(+x[MT]||0),0);t('gTot').textContent=NMT[MT]+' no período mostrado: '+tot+(MT==='usuarios'?' (soma dos ativos por intervalo)':'')}
+async function uso(){const {data,error}=await sb.rpc('uso_serie',{p_gran:GR});if(error){t('gUso').innerHTML='<p>'+esc(error.message)+'</p>';return}SER=data||[];desenha()}
+t('cGr').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;GR=b.dataset.g;document.querySelectorAll('#cGr .ch').forEach(x=>x.classList.toggle('on',x===b));uso()};
+t('cMt').onclick=e=>{const b=e.target.closest('.ch');if(!b)return;MT=b.dataset.m;document.querySelectorAll('#cMt .ch').forEach(x=>x.classList.toggle('on',x===b));desenha()};
+async function mu(){const {data,error}=await sb.rpc('medicos_usuarios');if(error)return t('lMu').innerHTML='<p>'+esc(error.message)+'</p>';
+  t('lMu').innerHTML=(data||[]).length?data.map(m=>`<div class="it" style="padding:8px"><div class="r"><b>${esc(m.nome)}</b><span class="pill ok">${m.usuarios} usuário${m.usuarios===1?'':'s'}</span></div><small>${esc(m.clinica||'Autônomo')} • ${m.laudos} laudo(s), ${m.certificados} certificado(s)</small></div>`).join(''):'<p>Nenhum médico ativo ainda.</p>'}
+const hoje=new Date(),iso=d=>d.toISOString().slice(0,10);
+t('cI').value=iso(new Date(hoje.getFullYear(),hoje.getMonth(),1));t('cF').value=iso(hoje);
+async function valores(){const {data}=await sb.rpc('tarifas_listar');const pc=PRECO||0;
+  t('lVal').innerHTML=`<div class="it" style="padding:8px"><div class="r"><span>Preço do token</span><b>${pc?brl(pc):'a definir (aba Plataforma)'}</b></div></div>`+(data||[]).map(x=>`<div class="it" style="padding:8px"><div class="r"><span>${esc(TNOM[x.motivo]||x.descricao||x.motivo)}</span><b>${x.qtd} tokens${pc?' = '+brl(Math.round(x.qtd*pc)):''}</b></div></div>`).join('')}
+let CON=[],FAT=[];
+async function cobranca(){await valores();const ini=t('cI').value,fim=t('cF').value;
+  const a=await sb.rpc('consumo_por_pagador',{p_ini:ini,p_fim:fim}),f=await sb.rpc('listar_faturas');CON=a.data||[];FAT=f.data||[];
+  t('lCo').innerHTML=CON.length?CON.map(x=>`<div class="it"><div class="r"><b>${esc(x.nome)}</b><span class="pill ${x.pos_pago?'':'ok'}">${esc(x.modelo)}${x.pos_pago?' · pós-pago':' · pré-pago'}</span></div><div class="r"><small>${x.tokens} tokens • ${x.usuarios} usuário(s)</small><b>${brl(x.valor_centavos)}</b></div>${x.pos_pago&&x.a_faturar>0?`<button class="b g sm" data-gf="${x.pagador}">Gerar fatura (${x.a_faturar} tokens)</button>`:''}</div>`).join(''):'<p>Sem consumo no período.</p>';
+  t('lFa').innerHTML=FAT.length?FAT.map(x=>`<div class="it"><div class="r"><b>${esc(x.nome||x.email||'Conta')}</b><b>${brl(x.valor_centavos)}</b></div><div class="r"><small>${String(x.periodo_ini).slice(0,10)} a ${String(x.periodo_fim).slice(0,10)} • ${x.tokens} tokens</small><span class="pill ${x.status==='paga'?'ok':x.status==='cancelada'?'er':''}">${x.status}</span></div>${x.status==='aberta'?`<div class="row2"><button class="b btn-pago" data-pg="${x.id}">✔ Pago (teste)</button><button class="b g sm" data-cn="${x.id}">Cancelar</button></div>`:''}</div>`).join(''):'<p>Nenhuma fatura ainda.</p>'}
+t('bCo').onclick=cobranca;
+t('lCo').onclick=async e=>{const id=(e.target.dataset||{}).gf;if(!id)return;const {error}=await sb.rpc('gerar_fatura',{p_pagador:id,p_ini:t('cI').value,p_fim:t('cF').value});say('mCo2',error?'❌ '+(/nada_a_faturar/.test(error.message)?'Nada a faturar neste período.':error.message):'Fatura gerada.',!!error);cobranca()};
+t('lFa').onclick=async e=>{const d=e.target.dataset||{},id=d.pg||d.cn;if(!id)return;const {error}=await sb.rpc('marcar_fatura',{p_id:id,p_status:d.pg?'paga':'cancelada'});say('mCo2',error?'❌ '+error.message:d.pg?'Marcada como paga (teste). Sem dinheiro real.':'Cancelada.',!!error);cobranca()};
+/* relatório */
+try{t('rNm').value=localStorage.getItem('adv_nome')||'';t('rKy').value=sessionStorage.getItem('adv_ia')||'';t('rPv').value=sessionStorage.getItem('adv_pv')||'gemini'}catch(e){}
+t('rNm').onchange=()=>{try{localStorage.setItem('adv_nome',t('rNm').value.trim())}catch(e){}};
+t('rKy').onchange=()=>{try{sessionStorage.setItem('adv_ia',t('rKy').value.trim());sessionStorage.setItem('adv_pv',t('rPv').value)}catch(e){}};
+async function coleta(){const g=async(fn,a)=>(await sb.rpc(fn,a)).data;const ser={};
+  for(const k of ['dia','semana','mes','ano'])ser[k]=await g('uso_serie',{p_gran:k});
+  const [me,mdu,con,fat,pr,cas]=await Promise.all([g('metricas_plataforma'),g('medicos_usuarios'),g('consumo_por_pagador',{p_ini:t('cI').value,p_fim:t('cF').value}),g('listar_faturas'),g('prontidao'),g('casos_resumo')]);
+  return {ser,me:me||{},mdu:mdu||[],con:con||[],fat:fat||[],pr:pr||{},cas:cas||{}}}
+async function chamaIA(prov,key,prompt){
+  if(prov==='gemini'){const r=await fetchRetry('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'Falha da IA');return ((j.candidates||[])[0]||{}).content.parts.map(p=>p.text).join('')}
+  const U={openai:['https://api.openai.com/v1/chat/completions','gpt-4o'],groq:['https://api.groq.com/openai/v1/chat/completions','llama-3.3-70b-versatile'],mistral:['https://api.mistral.ai/v1/chat/completions','mistral-large-latest']}[prov];
+  const r=await fetch(U[0],{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:U[1],messages:[{role:'user',content:prompt}]})});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'Falha da IA');return j.choices[0].message.content}
+t('bIA').onclick=async()=>{const key=t('rKy').value.trim();if(!key)return say('mIA','Cole a chave da IA.',1);t('rKy').onchange();t('bIA').disabled=true;say('mIA','Reunindo os números…');
+  try{const d=await coleta();const resumo={periodo:[t('cI').value,t('cF').value],preco_token_centavos:PRECO,uso:{dia:d.ser.dia,mes:d.ser.mes,ano:d.ser.ano},plataforma:d.me,casos:d.cas,medicos:d.mdu.map((m,i)=>({medico:'Médico '+(i+1),clinica:m.clinica?'com clínica':'autônomo',usuarios:m.usuarios,laudos:m.laudos,certificados:m.certificados})),cobranca:d.con.map((c,i)=>({pagador:'Pagador '+(i+1),modelo:c.modelo,pos_pago:c.pos_pago,tokens:c.tokens,usuarios:c.usuarios,valor_centavos:c.valor_centavos})),faturas:d.fat.map(f=>({status:f.status,tokens:f.tokens,valor_centavos:f.valor_centavos})),prontidao:d.pr};
+    say('mIA','Pensando…');const txt=await chamaIA(t('rPv').value,key,'Você é analista da plataforma Elayon Space Health, em fase de TESTE com pagamentos fictícios. Escreva em português, em prosa direta, um relatório contextual para o responsável '+(t('rNm').value.trim()||'da plataforma')+': (1) o que os números mostram sobre uso por dia, mês e ano; (2) como o vínculo usuário–médico, o fluxo de casos (clínica recebe, master encaminha, médico reavalia ou dá alta: volumes, ciclos e tempos médios em horas) e a cobrança no nível mais alto estão funcionando; (3) pontos de atenção e riscos; (4) três próximos passos. Não faça diagnóstico clínico, não invente números, cite só o que está nos dados. Dados agregados (sem identificação de pessoas):\n'+JSON.stringify(resumo));
+    t('rTx').textContent=txt;say('mIA','Pronto.')}catch(e){say('mIA','❌ '+e.message,1)}t('bIA').disabled=false};
+t('bPdf').onclick=async()=>{t('bPdf').disabled=true;say('mPdf','Montando o PDF…');
+ try{const d=await coleta();const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'}),L=40,W=515;let y=50;
+  const nova=n=>{if(y+n>800){doc.addPage();y=50}};
+  const sa=z=>String(z==null?'':z).normalize('NFD').replace(/[\u0300-\u036f]/g,'');const H=(x,sz)=>{nova(24);doc.setFont('helvetica','bold');doc.setFontSize(sz||13);doc.text(sa(x),L,y);y+=(sz||13)+8};
+  const P=(x,sz)=>{doc.setFont('helvetica','normal');doc.setFontSize(sz||10);for(const l of doc.splitTextToSize(sa(x),W)){nova(14);doc.text(l,L,y);y+=13}};
+  const asc=x=>String(x==null?'':x);
+  H('Elayon Space Health - Relatorio final de auditoria e cobranca',15);
+  P('Responsavel: '+(t('rNm').value.trim()||'-')+'   |   Periodo: '+t('cI').value+' a '+t('cF').value+'   |   Emitido: '+new Date().toLocaleString('pt-BR'));
+  P('Ambiente de TESTE: valores e pagamentos ficticios, sem valor fiscal. Nenhum dado clinico de paciente neste documento.');y+=6;
+  const me=d.me,rq=me.requisicoes||{},cr=me.credenciais||{},lz=me.laudos||{};
+  H('Resumo');P('Requisicoes: '+(rq.total||0)+' ('+(rq.pendentes||0)+' pendentes, '+(rq.habilitadas||0)+' habilitadas)  |  Credenciais ativadas: '+(cr.ativadas||0)+' de '+(cr.emitidas||0)+'  |  Laudos enviados/certificados: '+(lz.enviados||0)+'/'+(lz.certificados||0));y+=4;
+  const nm={dia:'Ultimos 30 dias',semana:'Ultimas 12 semanas',mes:'Ultimos 12 meses',ano:'Ultimos 5 anos'};
+  for(const k of ['dia','semana','mes','ano']){const ser=d.ser[k]||[];if(!ser.length)continue;H('Utilizacao - '+nm[k],11);
+   for(const [m,rot] of [['tokens','Tokens'],['laudos','Laudos'],['consultas','Consultas']]){nova(62);const v=ser.map(x=>+x[m]||0),mx=Math.max(1,...v),bw=W/ser.length;doc.setFontSize(8);doc.setTextColor(90);doc.text(rot+' (maximo '+mx+', total '+v.reduce((a,b)=>a+b,0)+')',L,y);doc.setTextColor(0);
+    v.forEach((q,i)=>{const bh=q/mx*40;doc.setFillColor(14,116,144);doc.rect(L+i*bw+bw*.12,y+48-bh,bw*.76,bh,'F')});doc.setDrawColor(180);doc.line(L,y+48,L+W,y+48);y+=60}}
+  H('Usuarios por medico');if(!d.mdu.length)P('Nenhum medico ativo.');d.mdu.forEach(m=>P(asc(m.nome)+' ('+asc(m.clinica||'autonomo')+'): '+m.usuarios+' usuario(s), '+m.laudos+' laudo(s), '+m.certificados+' certificado(s)'));y+=4;
+  H('Fluxo de casos (clinica > master > medico)');{const c=d.cas||{};P('Total: '+(c.total||0)+' | a validar: '+(c.na_clinica||0)+' | com o medico: '+(c.encaminhado||0)+' | devolvidos a clinica: '+(c.reavaliar||0)+' | em tarefas: '+(c.em_tarefas||0)+' | concluidos: '+(c.concluido||0)+' | altas: '+(c.alta||0));{const e=c.etapas||{};P('Pacientes por etapa - convidados: '+(e.convidado||0)+' | na ferramenta: '+(e.ativo||0)+' | atrasados (mais de 24h): '+(e.atrasados_24h||0)+' | medicos aguardando aceite: '+(c.medicos_pendentes||0))}P('Etapas por caso (media): '+(c.ciclo_medio||0)+' | horas ate encaminhar: '+(c.horas_ate_encaminhar||0)+' | horas ate a decisao do medico: '+(c.horas_ate_decisao||0))}y+=4;
+  H('Consumo e cobranca no periodo');if(!d.con.length)P('Sem consumo.');let tt=0,tv=0;d.con.forEach(c=>{tt+=c.tokens;tv+=c.valor_centavos;P(asc(c.nome)+' - '+c.modelo+(c.pos_pago?' pos-pago':' pre-pago')+': '+c.tokens+' tokens, '+c.usuarios+' usuario(s), '+brl(c.valor_centavos).replace(/ /g,' '))});P('TOTAL: '+tt+' tokens = '+brl(tv).replace(/ /g,' '),11);y+=4;
+  H('Faturas');if(!d.fat.length)P('Nenhuma fatura.');d.fat.forEach(f=>P(asc(f.nome||f.email||'Conta')+' - '+String(f.periodo_ini).slice(0,10)+' a '+String(f.periodo_fim).slice(0,10)+': '+f.tokens+' tokens, '+brl(f.valor_centavos).replace(/ /g,' ')+' ['+f.status+(f.status==='paga'?' (teste)':'')+']'));
+  if(t('rTx').textContent.trim()){y+=6;H('Relatorio contextual (IA)');P(t('rTx').textContent.normalize('NFD').replace(/[̀-ͯ]/g,''))}
+  doc.save('elayon-relatorio-'+t('cF').value+'.pdf');say('mPdf','PDF gerado.')}catch(e){say('mPdf','❌ '+e.message,1)}t('bPdf').disabled=false};
+
+/* ---------- Masters e convites ---------- */
+async function docsM(){try{const d=(await A('master_documentos_lista')).data;t('lDoc').innerHTML=(d||[]).map(x=>{const k=x.dados||{};return `<div class="it"><div class="r"><b>${esc(k.razao||x.nome)}</b><span class="pill ok">${esc(x.versao||'')}</span></div><small>${esc(x.email)} • ${esc(k.documento||'')} • ${esc(k.responsavel||'')} • ${esc(k.whatsapp||'')}</small><small>Assinado por ${esc(x.aceito_nome||'')} em ${String(x.aceito_em||'').slice(0,10)}</small></div>`}).join('')||'<p>Nenhum documento enviado ainda.</p>'}catch(e){}}
+async function masters(){docsM();await loadArq();const a=await sb.rpc('masters_resumo'),c=await sb.rpc('convites_listar');
+  t('lMs').innerHTML=(a.data||[]).filter(m=>VA||!isArq('master',m.email)).length?(a.data||[]).filter(m=>VA||!isArq('master',m.email)).map(m=>`<div class="it"><div class="r"><b>${esc(m.nome)}</b><span class="pill ok">${m.saldo} tokens</span></div><small>${esc(m.clinica||'sem clínica ainda')} • ${m.consumo_30d} tokens em 30 dias${m.consumo_30d&&PRECO?' = '+brl(Math.round(m.consumo_30d*PRECO)):''}</small><div class="row2"><input data-cq="${esc(m.email)}" inputmode="numeric" placeholder="tokens"><button class="b g sm" data-cr="${esc(m.email)}">Creditar</button></div><div class="row2"><button class="b g sm" data-ci="${esc(m.email)}">Consumo individual</button></div><div id="ci-${m.email.replace(/[^a-z0-9]/gi,'_')}"></div><div class="row2"><button class="b g sm" data-rv="master|${esc(m.email)}">Revogar credencial</button>${arqB('master',m.email)}</div></div>`).join(''):'<p>Nenhum master ativo ainda.</p>';
+  t('lCv').innerHTML=(c.data||[]).filter(x=>x.tipo==='candidato'&&(VA||!isArq('convite',x.codigo))).map(x=>`<div class="it"><div class="r"><b>${esc(x.para_nome||'—')}</b><span class="pill ${x.usado_em?'ok':''}">${x.usado_em?'usado':'aberto'}</span></div><small>${esc(x.codigo)}${x.usado_por_nome?' • '+esc(x.usado_por_nome):''} • vence ${String(x.expira).slice(0,10)}</small><div class="row2">${x.usado_em?'':`<button class="b g sm" data-rv="convite|${esc(x.codigo)}">Revogar convite</button>`}${arqB('convite',x.codigo)}</div></div>`).join('')||'<p>Nenhum convite.</p>'}
+t('mvB').onclick=async()=>{const n=t('mvN').value.trim()||'você';
+  const lk=location.origin+'/app-usuario.html?novo=1',txt='Olá, '+n+'! Você foi convidado(a) para o Elayon. Crie seu acesso: '+lk;t('mvR').innerHTML='<div style="font-family:monospace;font-weight:700;font-size:15px;text-align:center;padding:10px;border:1px dashed #0b3a82;border-radius:12px;margin-top:8px;user-select:all;word-break:break-all">'+esc(lk)+'</div><a class="b g" style="margin-top:8px" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Enviar por WhatsApp</a>';say('mvM','Link de cadastro de usuário. Para virar master, a pessoa treina e pede a credencial.');t('mvN').value=''};
+t('cmB').onclick=async()=>{const n=t('cmN').value.trim();t('cmB').disabled=true;try{const {data,error}=await sb.rpc('gerar_convite_master',{p_nome:n});if(error)throw new Error(error.message);const cod=String(data).replace(/"/g,''),lk=location.origin+'/app-master.html?novo=1&c='+cod,txt='Olá'+(n?', '+n:'')+'! Você foi convidado(a) a cadastrar a sua clínica no Elayon. Abra o link e preencha os dados legais: '+lk;t('cmR').innerHTML='<div style="font-family:monospace;font-weight:700;font-size:15px;text-align:center;padding:10px;border:1px dashed #0b3a82;border-radius:12px;margin-top:8px;user-select:all;word-break:break-all">'+esc(lk)+'</div><a class="b g" style="margin-top:8px" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Enviar por WhatsApp</a>';say('cmM','Convite válido por 7 dias.');t('cmN').value=''}catch(e){say('cmM','❌ '+e.message,1)}t('cmB').disabled=false};
+t('lMs').addEventListener('click',async e=>{const em=(e.target.dataset||{}).ci;if(!em)return;const box=document.getElementById('ci-'+em.replace(/[^a-z0-9]/gi,'_'));box.innerHTML='Carregando…';try{const {data,error}=await sb.rpc('adv_consumo_individual',{p_email:em});if(error)throw new Error(error.message);box.innerHTML=(data&&data.length)?data.map(x=>'<div class="r" style="padding:4px 0"><small>'+esc(x.pessoa)+' · '+x.usos+' uso(s)</small><b>'+x.tokens+' tokens</b></div>').join(''):'<small>Sem consumo nos últimos 30 dias.</small>'}catch(er){box.innerHTML='<small>❌ '+esc(er.message)+'</small>'}});
+t('lMs').onclick=async e=>{const em=(e.target.dataset||{}).cr;if(!em)return;const q=parseInt(document.querySelector('[data-cq="'+em.replace(/"/g,'')+'"]').value,10);if(!(q>0))return say('mMs','Digite a quantidade de tokens.',1);const {error}=await sb.rpc('creditar_master',{p_email:em,p_qtd:q});say('mMs',error?'❌ '+error.message:'Creditado.',!!error);masters()};
+async function aparelhos(){const {data}=await sb.rpc('aparelhos_listar');t('lAp').innerHTML=(data||[]).map(x=>`<div class="it" style="padding:8px"><div class="r"><b>${esc(x.nome)}${x.este?' (este)':''}</b><span class="pill ${x.ativo?'ok':'er'}">${x.ativo?'ativo':'revogado'}</span></div><small>desde ${String(x.criado).slice(0,10)}${x.ultimo_uso?' • último uso '+String(x.ultimo_uso).replace('T',' ').slice(0,16):''}</small>${x.ativo&&!x.este?`<button class="b g sm" data-rv="${x.id}">Revogar</button>`:''}</div>`).join('')}
+t('lAp').onclick=async e=>{const id=(e.target.dataset||{}).rv;if(!id)return;await sb.rpc('aparelho_revogar',{id});aparelhos()};
+t('bCod').onclick=async()=>{const {data,error}=await sb.rpc('aparelho_codigo');{say('mCod',error?'❌ '+error.message:'Código: '+data+' — vale 10 minutos. No celular, abra o link abaixo e digite só a frase.',!!error);if(!error){const u=location.origin+location.pathname.replace(/[^\/]*$/,'')+'index.html#p='+data;t('mCod').insertAdjacentHTML('beforeend','<br><input readonly id="lkP" value="'+u+'" style="margin-top:6px" onclick="this.select()"><button class="b g sm" id="cpP" style="margin-top:6px">Copiar link</button>');t('cpP').onclick=async()=>{try{await navigator.clipboard.writeText(u);t('cpP').textContent='Copiado'}catch(e){t('lkP').select()}}}}};
+t('bSai').onclick=()=>{try{sessionStorage.removeItem('adv_tok')}catch(e){}TK='';showLogin()};
+(async()=>{if(!TK){showLogin();return}
+  const r=await A('ping');if(r.error||!r.data)return;
+  t('app').hidden=false;t('bAt').hidden=false;try{clinica()}catch(e){}{const h=(location.hash||'').slice(1),bb=document.querySelector('#abas .tab[data-ab="'+h+'"]');if(bb&&!bb.hidden)bb.click()}await atualiza();aparelhos();uso();mu();cobranca();masters();perfilAdv();clinica()})();
+</script><script src="/teste-selo.js"></script>
+<script src="/compartilhar.js"></script></body></html>

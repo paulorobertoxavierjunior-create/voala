@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Espaço do Piloto • Elayon Health</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><link rel="stylesheet" href="health.css">
+<style>
+.top{display:flex;align-items:center;gap:12px}.lg{width:46px;height:46px;border-radius:50%;object-fit:cover;border:1.5px solid var(--a);background:#fff;flex:none}.top h1{font-size:17px;line-height:1.2}
+details.c>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--a);list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.c>summary::-webkit-details-marker{display:none}details.c>summary::after{content:"▾";color:var(--m)}details.c[open]>summary::after{content:"▴"}details.c[open]>summary{margin-bottom:6px}
+.ck{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--l);border-radius:10px;padding:7px 10px;font-size:12px;background:#fff;text-transform:none;font-weight:600;color:var(--ink);margin:0}.ck input{width:auto;margin-top:2px}
+.ck small{display:block;font-weight:400;color:var(--m);font-size:10px;text-transform:none}
+.cod{font:800 24px monospace;letter-spacing:2px;text-align:center;background:#f0f7f7;border:2px dashed var(--a);border-radius:14px;padding:14px;color:var(--ink)}
+.tr{border:1px solid var(--l);border-radius:12px;padding:10px;display:grid;gap:6px;background:#fff}.tr.off{opacity:.55}.tr .bt{display:flex;gap:6px;flex-wrap:wrap}.tr .bt button{width:auto;padding:6px 10px;font-size:11px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nt{border:1px solid var(--l);border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.5;background:#fff}.nt b{color:var(--a)}
+pre{font:10px/1.4 monospace;white-space:pre-wrap;color:var(--m);max-height:200px;overflow:auto;background:#f8fbfa;border-radius:10px;padding:8px}
+</style></head><body><div class="w">
+<div class="c"><div class="top"><img class="lg" src="elayon-logo.png" alt="Elayon" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='elayon_logo.png'}else this.style.display='none'"><div><h1>Espaço do Piloto</h1><p>Elayon Health · treinos, fontes e estudo de laudos</p></div></div>
+<div class="hd"><span id="quem">…</span><a href="/app-medico.html" data-home>⬅ Ferramenta do médico</a></div><div id="cad"></div></div>
+
+<details class="c" id="dN" open><summary>🧭 Novo treino para um usuário</summary>
+<p>O usuário digita o código no Meu Espaço e o treino entra na lista dele. O que você escrever em "Fontes" é o que a IA dele pode citar ao acompanhar os exercícios.</p>
+<div class="g2"><div><label>Título do treino</label><input id="tt" placeholder="Ex.: Fonação — semana 1"></div><div><label>Nome do usuário</label><input id="pn"></div></div>
+<div><label>E-mail da conta Elayon do usuário (opcional: trava o código a esse e-mail)</label><input id="pe" type="email"></div>
+<div><label>Orientação ao usuário</label><textarea id="or" placeholder="Ex.: Faça 1 vez por dia, em lugar silencioso, sem forçar a voz."></textarea></div>
+<div class="c" style="box-shadow:none;border:1px solid #cfe3df"><b>Como fazer (vale para todos os exercícios deste treino)</b><div class="g2"><div><label>Duração de cada exercício</label><select id="pDur"><option value="">Padrão do exercício</option><option value="30">30 s</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="5">5 min</option></select></div><div><label>Repetições</label><select id="pRep"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></div><div><label>Intervalo entre repetições</label><select id="pIR"><option value="5">5 s</option><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="60">1 min</option></select></div><div><label>Intervalo entre exercícios</label><select id="pIE"><option value="10">10 s</option><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option></select></div><div><label>Rodadas</label><select id="pRod"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div><div><label>Foco</label><select id="pFoc"><option value="">Geral</option><option value="respiração">Respiração</option><option value="voz">Voz</option><option value="articulação">Articulação</option><option value="ritmo e fluxo">Ritmo e fluxo</option><option value="autoavaliação">Autoavaliação do desempenho</option></select></div></div><div><label>Descrição para a IA acompanhar este caso</label><textarea id="pDesc" placeholder="Ex.: Paciente cansa no fim da frase. Incentive pausas curtas e peça que ele descreva como sentiu cada rodada."></textarea></div></div><label>Exercícios</label><div id="exs" style="display:grid;gap:6px"></div>
+<div class="g2"><div><label>Exercício próprio: nome</label><input id="cn"></div><div><label>Tempo mínimo de voz (s)</label><input id="cm" type="number" min="0" value="0"></div></div>
+<div><label>Exercício próprio: instrução</label><input id="ci"></div><button class="b g" id="bAddC">+ Adicionar exercício próprio</button><div id="cs"></div>
+<div><label>Fontes para a IA acompanhar (cole texto de protocolos, escalas, artigos; ou carregue PDF, TXT ou MD)</label><textarea id="fo" style="min-height:110px" placeholder="Ex.: [Protocolo X] Texto…"></textarea><input type="file" id="ff"></div>
+<div class="msg" id="mN"></div><button class="b" id="bGer">Gerar código do treino</button><div id="res"></div></details>
+
+<details class="c" id="dM"><summary>📋 Meus treinos</summary><div id="lt" style="display:grid;gap:8px"><p>Carregando…</p></div></details>
+
+<details class="c" id="dR"><summary>📥 Envios dos usuários</summary><p>O que os usuários mandaram ao concluir a missão: exercícios e calibração, em ordem. Toque em Estudar para abrir no painel de estudo.</p><div id="rcv" style="display:grid;gap:8px"><p>Carregando…</p></div><div class="c" id="anP" hidden style="box-shadow:none;margin-top:8px"><h3 id="anT">Análise da sessão</h3>
+<label>Seu contexto (opcional)</label><textarea id="anC" style="min-height:70px" placeholder="O que você já sabe do caso, hipóteses suas, o que quer que a IA observe…"></textarea>
+<label>PDF ou texto de contexto (opcional)</label><input type="file" id="anF">
+<div class="row2" style="margin-top:6px"><button class="b" id="anGo">🧠 Analisar áudio bruto e medidas</button><button class="b g" id="anBx">⬇ Baixar áudio bruto</button></div>
+<div class="msg" id="anM"></div><div id="anR" style="display:grid;gap:8px;margin-top:8px"></div></div></details>
+
+<details class="c" id="dL"><summary>📨 Entregar um laudo já gerado (PDF)</summary><p>Carregue o PDF do laudo que você gerou no Atender. Ele vai direto ao usuário, as tarefas liberam e o convite sai pelo e-mail que está no laudo.</p><input type="file" id="lF"><button class="b" id="lB" style="margin-top:6px">Entregar ao usuário</button><div class="msg" id="lM"></div><div id="lC" style="display:none;gap:8px;margin-top:8px"></div></details>
+<details class="c" id="dE"><summary>🔬 Estudar um laudo (.elayon)</summary>
+<p>Peça ao usuário o arquivo .elayon do laudo (botão "💾 .elayon" no Meu Espaço). Aqui você revê os 8 gráficos com o áudio, pausa, marca percepções e isola trechos. Nada sai do seu aparelho.</p>
+<input type="file" id="fl">
+<div class="msg" id="mE"></div>
+<div id="est" style="display:none;gap:10px">
+ <div id="grid"></div><audio id="aud" controls style="width:100%"></audio>
+ <div class="row2"><button class="b g" id="bP">⏸ Pausar gráficos</button><button class="b g" id="bPin">📌 Marcar este instante</button></div>
+ <div class="row2"><button class="b g" id="bA">⟦ Início aqui</button><button class="b g" id="bB">Fim aqui ⟧</button></div>
+ <div class="nt" id="sel">Trecho isolado: nenhum. Toque em "Início aqui" e "Fim aqui" durante o áudio.</div>
+ <button class="b g" id="bTr" style="display:none">▶ Tocar só o trecho</button>
+ <div><label>Percepção para a nota</label><input id="np" placeholder="Ex.: voz soprosa; esforço na retomada"></div>
+ <div id="nts" style="display:grid;gap:6px"></div><button class="b g" id="bEx" style="display:none">💾 Baixar notas (.txt)</button>
+ <details class="c" style="box-shadow:none"><summary>Resumo do laudo</summary><div id="rs"></div></details></div></details>
+<p style="text-align:center"><a href="termos.html" style="color:var(--a);font-weight:700;font-size:11px">Termos</a> · <a href="privacidade.html" style="color:var(--a);font-weight:700;font-size:11px">Privacidade</a></p>
+</div>
+<script src="elayon-legal.js"></script><script src="health-core.js"></script><script src="health-dsp.js"></script><script src="vibes8.js"></script><script src="espaco-comum.js"></script>
+<script>
+let U=null,PIL=null,V=null,LZ=null,NOTAS=[],cust=[],selA=null,selB=null,stopB=0;
+const msg=(id,t,e)=>{const m=$(id);m.textContent=t||'';m.style.color=e?'#b91c1c':''};
+$('exs').innerHTML=EX.filter(e=>e.id!=='livre').map(e=>`<label class="ck"><input type="checkbox" value="${e.id}"><span><b>${esc(e.nome)}</b><small>${esc(e.bloco)}${e.min?' · '+e.min+' s de voz':''}</small></span></label>`).join('');
+$('bAddC').onclick=()=>{const n=$('cn').value.trim();if(!n)return;cust.push({nome:n,instr:$('ci').value.trim(),min:+$('cm').value||0});$('cn').value=$('ci').value='';renderC()};
+function renderC(){$('cs').innerHTML=cust.map((c,i)=>`<div class="ck"><span><b>${esc(c.nome)}</b><small>${esc(c.instr)}${c.min?' · '+c.min+' s':''}</small></span><button class="b g sm" onclick="cust.splice(${i},1);renderC()">✕</button></div>`).join('')}
+async function lerTexto(f){if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){if(!window.pdfjsLib){await new Promise((ok,er)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';x.onload=ok;x.onerror=()=>er(new Error('sem acesso ao leitor de PDF'));document.head.appendChild(x)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+  const d=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let o='';for(let i=1;i<=d.numPages&&o.length<30000;i++){const pg=await d.getPage(i),c=await pg.getTextContent();o+=c.items.map(x=>x.str).join(' ')+'\n'}return o}
+  return f.text()}
+$('ff').onchange=async e=>{const f=e.target.files[0];if(!f)return;let t='';try{t=await lerTexto(f)}catch(er){alert('Não consegui ler este arquivo: '+(er.message||er));e.target.value='';return}$('fo').value=($('fo').value?$('fo').value+'\n\n':'')+`[${f.name.replace(/\.\w+$/,'')}] `+t.slice(0,20000);e.target.value=''};
+
+async function gerar(){
+  if(!PIL)return msg('mN','Faça o cadastro de piloto antes de gerar treinos.',1);
+  const titulo=$('tt').value.trim(),ids=[...document.querySelectorAll('#exs input:checked')].map(i=>({id:i.value})),P0={dur:+$('pDur').value||0,rep:+$('pRep').value,intRep:+$('pIR').value,intEx:+$('pIE').value,rod:+$('pRod').value,foco:$('pFoc').value},exercicios=[...ids,...cust].map(x=>Object.assign({},x,{p:P0}));
+  if(!titulo)return msg('mN','Dê um título ao treino.',1);if(!exercicios.length)return msg('mN','Escolha ao menos um exercício.',1);
+  const pe=$('pe').value.trim().toLowerCase();if(pe&&!/^\S+@\S+\.\S+$/.test(pe))return msg('mN','E-mail inválido.',1);
+  msg('mN','Gerando…');$('bGer').disabled=true;let codigo,error;
+  for(let t=0;t<4;t++){codigo=codigoNovo();({error}=await sb.from('treinos').insert({codigo,piloto_id:U.id,titulo,paciente_nome:$('pn').value.trim()||null,paciente_email:pe||null,orientacao:[$('or').value.trim(),$('pDesc').value.trim()?'Acompanhamento deste caso: '+$('pDesc').value.trim():''].filter(Boolean).join(' '),fontes:$('fo').value.trim(),exercicios}));
+    if(!error||error.code!=='23505')break}
+  $('bGer').disabled=false;
+  if(error)return msg('mN',/relation|schema|not exist/i.test(error.message)?'A tabela de treinos ainda não existe no servidor. Rode o arquivo espaco.sql no Supabase.':'Erro: '+error.message,1);
+  msg('mN','✅ Treino criado.');
+  const txt=`Olá${$('pn').value.trim()?' '+$('pn').value.trim():''}! Seu treino no Elayon Space: "${titulo}". No app, abra Perfil, depois Meu Espaço, e digite o código ${codigo}.`;
+  $('res').innerHTML=`<div class="cod">${codigo}</div><div class="row2"><button class="b g" id="bCp">Copiar código</button><a class="b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Enviar no WhatsApp</a></div>`;
+  $('bCp').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(codigo);$('bCp').textContent='Copiado ✔'};listar()}
+$('bGer').onclick=gerar;
+
+async function listar(){
+  const {data,error}=await sb.from('treinos').select('*').eq('piloto_id',U.id).order('criado',{ascending:false});
+  if(error)return $('lt').innerHTML=`<p>${/relation|schema|not exist/i.test(error.message)?'A tabela de treinos ainda não existe. Rode espaco.sql no Supabase.':esc(error.message)}</p>`;
+  $('lt').innerHTML=data.length?data.map(t=>`<div class="tr ${t.ativo?'':'off'}"><div class="row"><b style="font-size:12px">${esc(t.titulo)}</b><span class="tag ${t.ativo?'ok':''}">${t.ativo?'ativo':'desativado'}</span></div>
+   <small>${esc(t.codigo)}${t.paciente_nome?' · '+esc(t.paciente_nome):''}${t.paciente_email?' · '+esc(t.paciente_email):''} · ${(t.exercicios||[]).length} exercícios · ${new Date(t.criado).toLocaleDateString('pt-BR')}</small>
+   <div class="bt"><button class="b g" data-a="cp" data-c="${esc(t.codigo)}">Copiar código</button><button class="b g" data-a="at" data-i="${t.id}" data-v="${t.ativo?1:0}">${t.ativo?'Desativar':'Reativar'}</button><button class="b g" data-a="rm" data-i="${t.id}">Excluir</button></div></div>`).join(''):'<p>Nenhum treino ainda.</p>'}
+$('lt').onclick=async e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a)return;
+  if(a==='cp'){navigator.clipboard&&navigator.clipboard.writeText(e.target.dataset.c);e.target.textContent='Copiado ✔';return}
+  if(a==='at')await sb.from('treinos').update({ativo:e.target.dataset.v!=='1'}).eq('id',e.target.dataset.i);
+  if(a==='rm'&&confirm('Excluir este treino? O usuário que já carregou o código mantém a cópia dele.'))await sb.from('treinos').delete().eq('id',e.target.dataset.i);
+  listar()};
+
+/* ---------- envios recebidos ---------- */
+const ST_TXT={recebido:'Recebido',em_analise:'Em análise',devolvida:'Devolvida',alta:'Alta'};let ENV={},ENVID=null,ANJ=null;
+async function envios(){
+  const {data,error}=await sb.from('envios').select('*').order('criado',{ascending:false}).limit(40);
+  if(error)return $('rcv').innerHTML=`<p>${/relation|schema|not exist/i.test(error.message)?'Os envios ainda não existem no servidor. Rode clinica.sql no Supabase.':esc(error.message)}</p>`;
+  const L=(data||[]).filter(e=>e.resumo&&e.resumo.itens);ENV={};L.forEach(e=>ENV[e.id]=e);
+  const U=new URLSearchParams(location.search).get('u');const alvo=U&&L.find(e=>e.user_id===U&&e.status!=='alta');
+  $('rcv').innerHTML=L.length?L.map(e=>`<div class="tr"><div class="row"><b style="font-size:12px">${esc(e.codigo||'sem treino')}</b><span class="tag ${e.status==='recebido'?'':'ok'}">${esc(ST_TXT[e.status]||e.status)}</span></div><small>${new Date(e.criado).toLocaleString('pt-BR')}</small>
+   ${e.resumo.itens.map(x=>`<div class="row" style="gap:6px"><small>${x.ordem+1}. ${x.tipo==='calibracao'?'🎚️ ':'🏋️ '}${esc(x.exercicio)}</small><button class="b g sm" data-p="${esc(x.path)}">Estudar</button></div>`).join('')}
+   <button class="b" data-an="${e.id}" style="margin-top:6px">🧠 Analisar sessão com a IA</button></div>`).join(''):'<p>Nenhum envio ainda.</p>'}
+  if(alvo&&!window._u){window._u=1;abreAn(alvo.id)}
+$('rcv').onclick=async e=>{const an=e.target.dataset&&e.target.dataset.an;if(an)return abreAn(an);const p=e.target.dataset&&e.target.dataset.p;if(!p)return;e.target.textContent='⏳';
+  try{const {data,error}=await sb.storage.from('envios').download(p);if(error||!data)throw error||new Error('vazio');
+    $('dE').open=true;await abrir(new File([data],p.split('/').pop(),{type:'application/json'}));$('dE').scrollIntoView({behavior:'smooth'})}
+  catch(x){alert('Não consegui abrir: '+(x.message||x))}finally{e.target.textContent='Estudar'}};
+
+
+
+/* ---------- entregar laudo já gerado ---------- */
+const shaP=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x)))).map(b=>b.toString(16).padStart(2,'0')).join('');
+function cvBox(r,pil){const b=$('lC');b.style.display='grid';
+  if(r.ja_tem_conta){b.innerHTML='<div class="tr"><b>'+esc(r.nome)+' já está vinculado a você.</b><small>O laudo chega sozinho no app dele. Peça que toque em Verificar atualização.</small></div>';return}
+  const lk=location.origin+'/app-usuario.html?c='+r.codigo+'&e='+encodeURIComponent(r.email||'')+'&n='+encodeURIComponent(r.nome||''),tx=`Olá, ${r.nome}. Aqui é ${pil}. Cadastrei você no Elayon Health. Abra ${lk} e entre com o e-mail ${r.email}. Crie a sua senha. O seu laudo e as suas tarefas já estão esperando por você lá. O convite vale por 7 dias.`;
+  let n=String(r.whatsapp||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;
+  b.innerHTML=`<div class="tr"><b>Convite para ${esc(r.nome)}</b><div style="font-size:20px;font-weight:800;letter-spacing:2px;margin:6px 0">${esc(r.codigo)}</div><small>Ele deve entrar com o e-mail ${esc(r.email)}.</small><a class="b" style="margin-top:8px" target="_blank" href="https://wa.me/${n}?text=${encodeURIComponent(tx)}">📲 Enviar o convite (escolher WhatsApp ou Business)</a><button class="b g" id="lCp" style="margin-top:6px">Copiar a mensagem</button></div>`;
+  $('lCp').onclick=()=>{try{navigator.clipboard.writeText(tx);msg('lM','Mensagem copiada.')}catch(e){}}}
+$('lB').onclick=async()=>{const f=$('lF').files[0];if(!f)return msg('lM','Escolha o PDF do laudo.',1);const bt=$('lB');bt.disabled=true;msg('lM','Lendo o laudo…');
+  try{const bin=new Uint8Array(await f.arrayBuffer());let t='';for(let i=0;i<bin.length;i+=8192)t+=String.fromCharCode.apply(null,bin.subarray(i,i+8192));
+    const m=t.match(/ELAYONHEALTH\[([A-Za-z0-9+\/=]+)\]/);if(!m)throw new Error('Este PDF não é um laudo Elayon Health.');
+    const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));const {hash,...corpo}=o;if(hash!==await shaP(JSON.stringify(corpo)))throw new Error('O laudo foi alterado: a assinatura de integridade não confere.');
+    if(o.treino)throw new Error('Este é um PDF de treinamento, não um laudo de usuário.');
+    if(!o.paciente||!o.paciente.email)throw new Error('O laudo não traz o e-mail do usuário.');
+    if(!o.piloto||String(o.piloto.email||'').toLowerCase()!==String(U.email||'').toLowerCase())throw new Error('Este laudo foi emitido por outro profissional.');
+    const {data:vc}=await sb.from('medicos_clinica').select('clinica_id,clinica_nome').eq('medico_id',U.id).eq('status','ativo').limit(1).maybeSingle();if(!vc)throw new Error('Você não está vinculado a uma clínica ativa.');
+    msg('lM','Enviando…');const path=`${vc.clinica_id}/${U.id}_${Date.now()}.pdf`;
+    const up=await sb.storage.from('laudos').upload(path,f,{contentType:'application/pdf'});if(up.error)throw up.error;
+    const row={resultados:{importado:true,params:o.params||null,ref:o.ref||null,sessoes:o.sessoes||[],obs:String(o.sintese||'').slice(0,1500)},clinica_id:vc.clinica_id,medico_id:U.id,medico_nome:o.piloto.nome,medico_registro:o.piloto.crm||'',paciente_nome:o.paciente.nome||'',paciente_email:String(o.paciente.email).toLowerCase(),pdf_path:path,hash,meta:{importado:true,especialidade:o.piloto.esp||''}};
+    let ins=await sb.from('laudos_enviados').insert(row).select('id').single();
+    if(ins.error&&ins.error.code==='23505'){const ex=await sb.from('laudos_enviados').select('id').eq('hash',hash).eq('medico_id',U.id).maybeSingle();if(ex.data)ins={data:ex.data};}
+    if(ins.error)throw ins.error;
+    const en=await sb.rpc('piloto_entregar_laudo',{p_laudo:ins.data.id});if(en.error)throw en.error;
+    msg('lM','✅ Laudo entregue. '+(en.data.ja_tem_conta?'O usuário já recebe tudo no app dele.':'Falta enviar o convite abaixo.'));cvBox(en.data,o.piloto.nome)}
+  catch(e){msg('lM','❌ '+(e.message||e),1)}finally{bt.disabled=false}};
+/* ---------- análise da sessão com a IA do piloto ---------- */
+let PROF={};
+const b64=b=>new Promise((ok,er)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>er(new Error('leitura'));r.readAsDataURL(b)});
+async function itemAudio(path){const {data,error}=await sb.storage.from('envios').download(path);if(error||!data)throw error||new Error('vazio');const j=JSON.parse(await data.text());if(!j.audio)return null;
+  const m=String(j.audio).match(/^data:([^;,]+)[^,]*;base64,(.*)$/);return m?{mime:m[1],data:m[2],laudo:j.laudo}:null}
+async function setSt(id,st,nota,ex){const {data,error}=await sb.rpc('piloto_devolver_sessao',{p_envio:id,p_status:st,p_nota:nota==null?null:nota,p_exercicios:ex||[]});if(error)throw error;return data}
+async function abreAn(id){ENVID=id;ANJ=null;const e=ENV[id];$('anP').hidden=false;$('anR').innerHTML='';msg('anM','');
+  $('anT').textContent='Análise da sessão · '+(e.codigo||'')+' · '+new Date(e.criado).toLocaleString('pt-BR');$('anP').scrollIntoView({behavior:'smooth'})}
+$('anBx').onclick=async()=>{const e=ENV[ENVID];if(!e)return;const it=(e.resumo.itens||[]).find(x=>x.exId==='escuta')||e.resumo.itens[0];msg('anM','Baixando…');
+  try{const a=await itemAudio(it.path);if(!a)throw new Error('Este item não tem áudio.');const bin=Uint8Array.from(atob(a.data),c=>c.charCodeAt(0));const ext=/mp4|aac/.test(a.mime)?'m4a':/ogg/.test(a.mime)?'ogg':'webm';dl(new Blob([bin],{type:a.mime}),'sessao-'+(e.codigo||'audio')+'.'+ext);msg('anM','Áudio bruto baixado. Para o laudo, carregue-o em Atender.')}catch(x){msg('anM','❌ '+(x.message||x),1)}};
+$('anGo').onclick=async()=>{const e=ENV[ENVID];if(!e)return;const g=$('anGo');g.disabled=true;$('anR').innerHTML='';
+  try{
+    const c=provLista(PROF).find(x=>x.p==='gemini');if(!c)throw new Error('Para ouvir o áudio bruto, coloque a sua chave Gemini no Perfil do app Piloto.');
+    msg('anM','Carregando o áudio bruto e as medidas…');
+    const itens=e.resumo.itens||[],esc_=itens.find(x=>x.exId==='escuta');let au=null;
+    if(esc_){try{au=await itemAudio(esc_.path)}catch(x){}}
+    if(!au){const ou=itens.find(x=>x.tipo==='exercicio');if(ou){try{au=await itemAudio(ou.path)}catch(x){}}}
+    const medidas=itens.map(x=>({tarefa:x.exercicio,f0:x.res&&x.res.f0,jitter:x.res&&x.res.jit,shimmer:x.res&&x.res.shim,hnr:x.res&&x.res.hnr,voz:x.res&&x.res.fon,dur:x.res&&x.res.dur,qualidade:x.res&&x.res.qual,checagens_ok:x.res&&x.res.ok,de:x.res&&x.res.total}));
+    let ctx=$('anC').value.trim(),pdf=null;const f=$('anF').files[0];
+    if(f){if(/pdf/i.test(f.type)||/\.pdf$/i.test(f.name)){if(f.size>8e6)throw new Error('PDF acima de 8 MB.');pdf=await b64(f)}else ctx+='\n\nTEXTO ANEXADO:\n'+(await f.text()).slice(0,12000)}
+    let prev='';try{const {data:tr}=await sb.from('treinos').select('paciente_email').eq('codigo',e.codigo).maybeSingle();
+      if(tr&&tr.paciente_email){const {data:lz}=await sb.from('laudos_enviados').select('resultados,meta,criado').eq('medico_id',U.id).ilike('paciente_email',tr.paciente_email).order('criado',{ascending:false}).limit(1).maybeSingle();
+        if(lz&&lz.resultados){const r=lz.resultados;prev=[r.obs&&('observações: '+r.obs),r.conduta&&('conduta: '+r.conduta),r.params&&('faixas: '+JSON.stringify(r.params))].filter(Boolean).join('. ').slice(0,2500)}}}catch(x){}
+    const cat=EX.filter(x=>!['escuta','livre'].includes(x.id)).map(x=>x.id+' = '+x.nome).join('; ');
+    const prompt=`Você apoia um profissional (piloto) que recebeu a triagem inicial de um usuário: conversa da consulta gravada no aparelho exclusivo dele (áudio anexo, quando existir) e todas as tarefas com medidas acústicas ESTIMADAS por microfone de celular: ${JSON.stringify(medidas)}. Laudo do primeiro atendimento deste usuário (some com o que ouviu agora): ${prev||'nenhum'}. Contexto do profissional: ${ctx||'nenhum'}${pdf?' (PDF anexo também)':''}. Devolva SOMENTE um JSON: {"relato":["até 6 queixas ou relatos do usuário, curtos"],"leitura_tarefas":[{"tarefa":"nome","observacao":"até 25 palavras, medida e limitação, sem diagnóstico"}],"como_alcancar":["até 4 formas práticas de trabalhar as queixas"],"atencao":["sinais que pedem avaliação presencial; vazio se não houver"],"tarefas":[{"id":"id do catálogo","motivo":"até 15 palavras"}],"alta_sugerida":false,"motivo_alta":"","devolutiva":"texto ao usuário, linguagem simples e acolhedora, sem diagnóstico, até 120 palavras"}. De 2 a 6 tarefas, só ids deste catálogo: ${cat}. Regras: separe MEDIDA, INTERPRETAÇÃO e LIMITAÇÃO; nunca diga que melhorou ou piorou, diga que a medida mudou em relação à referência; sem diagnóstico; não invente o que não foi dito; a decisão final é do profissional.`;
+    const parts=[{text:prompt}];if(au)parts.push({inline_data:{mime_type:String(au.mime).split(';')[0],data:au.data}});if(pdf)parts.push({inline_data:{mime_type:'application/pdf',data:pdf}});
+    msg('anM','A IA está ouvindo e lendo. Pode levar até um minuto…');
+    if(e.status==='recebido'){try{await setSt(e.id,'em_analise');e.status='em_analise';envios()}catch(x){}}
+    const model=String(c.model||PROV.gemini.modelo).trim().toLowerCase().replace(/^models\//,'');let j=null,ult=null;
+    for(let t=0;t<3&&!j;t++){try{const r=await jfetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({generationConfig:{temperature:.2,responseMimeType:'application/json'},systemInstruction:{parts:[{text:SYS_MEDICO}]},contents:[{role:'user',parts}]})},180000);
+      const tx=r.candidates&&r.candidates[0]&&r.candidates[0].content&&r.candidates[0].content.parts&&r.candidates[0].content.parts[0].text;if(!tx)throw new Error('A IA não devolveu texto.');const m=String(tx).match(/\{[\s\S]*\}/);j=JSON.parse(m?m[0]:tx)}
+      catch(x){ult=x;if(!RUIM.test(String(x.message)))break;await new Promise(r=>setTimeout(r,2500*(t+1)))}}
+    if(!j)throw new Error(aiErroAmigavel(ult&&ult.message));
+    ANJ=j;pintaAn(e,j);msg('anM','Pronto. Revise, converse com a IA se quiser e decida.')
+  }catch(x){msg('anM','❌ '+(x.message||x),1)}finally{g.disabled=false}};
+function pintaAn(e,j){const L=a=>(a||[]).map(i=>'<li>'+esc(i)+'</li>').join('');
+  const ids=(j.tarefas||[]).filter(t=>t&&EX.some(x=>x.id===t.id));
+  $('anR').innerHTML=`<div class="tr"><b>O que o usuário relatou</b><ul style="margin:4px 0 0 18px">${L(j.relato)||'<li>Nada claro no áudio.</li>'}</ul></div>
+  <div class="tr"><b>Leitura das tarefas</b><ul style="margin:4px 0 0 18px">${(j.leitura_tarefas||[]).map(x=>'<li><b>'+esc(x.tarefa)+':</b> '+esc(x.observacao)+'</li>').join('')}</ul></div>
+  <div class="tr"><b>Como alcançar</b><ul style="margin:4px 0 0 18px">${L(j.como_alcancar)}</ul></div>
+  ${(j.atencao||[]).length?`<div class="tr" style="border-color:#b91c1c"><b>Atenção para você avaliar</b><ul style="margin:4px 0 0 18px">${L(j.atencao)}</ul></div>`:''}
+  <div class="tr"><b>Próximas tarefas (desmarque o que não quiser)</b>${ids.map(t=>`<label style="display:flex;gap:8px;font-weight:600;align-items:flex-start;margin-top:6px"><input type="checkbox" class="anT" value="${esc(t.id)}" checked style="width:auto;margin-top:3px"><span>${esc(EX.find(x=>x.id===t.id).nome)}<small style="display:block;font-weight:400">${esc(t.motivo||'')}</small></span></label>`).join('')||'<small>Sem sugestão de tarefas.</small>'}
+   ${j.alta_sugerida?`<small style="display:block;margin-top:6px"><b>A IA sugere considerar alta:</b> ${esc(j.motivo_alta||'')}. A decisão é sua.</small>`:''}</div>
+  <div><label>Devolutiva ao usuário (editável; ele vê este texto)</label><textarea id="anD" style="min-height:110px">${esc(j.devolutiva||'')}</textarea></div>
+  <div><label>Conversar com a IA até o consenso</label><textarea id="anQ" style="min-height:56px" placeholder="Ex.: acho que vale reforçar só a vogal; concorda? Reescreva a devolutiva mais curta."></textarea><button class="b g" id="anQb" style="margin-top:6px">Perguntar à IA</button><div id="anQr" class="tr" hidden style="white-space:pre-wrap;margin-top:6px"></div></div>
+  <div class="row2"><button class="b" id="anDev">✅ Devolver com estas tarefas</button><button class="b g" id="anAlta">🎓 Dar alta</button></div>
+  <button class="b g" id="anLd">📝 Gerar laudo desta sessão (Atender)</button>`;
+  $('anQb').onclick=async()=>{const q=$('anQ').value.trim();if(!q)return;const c=provLista(PROF).find(x=>x.p==='gemini');if(!c)return;$('anQb').disabled=true;
+    try{const t=await aiCall(PROF,`Análise atual desta sessão (JSON): ${JSON.stringify(ANJ).slice(0,6000)}. Devolutiva em edição: "${$('anD').value.slice(0,1500)}". Pergunta do profissional: ${q}. Responda curto, sem diagnóstico. Se ele pedir nova redação da devolutiva, escreva só o novo texto.`,[],SYS_MEDICO);$('anQr').hidden=false;$('anQr').textContent=limpaTxt(t)}
+    catch(x){$('anQr').hidden=false;$('anQr').textContent='❌ '+(x.message||x)}finally{$('anQb').disabled=false}};
+  const sel=()=>[...document.querySelectorAll('.anT:checked')].map(i=>({id:i.value}));
+  $('anDev').onclick=async()=>{const ex=sel();if(!ex.length)return msg('anM','Marque ao menos uma tarefa, ou use Dar alta.',1);if(!$('anD').value.trim())return msg('anM','Escreva a devolutiva.',1);
+    try{await setSt(e.id,'devolvida',$('anD').value.trim(),ex);msg('anM','✅ Devolvido. O usuário vê a devolutiva e as tarefas novas no app dele.');envios()}catch(x){msg('anM','❌ '+(x.message||x),1)}};
+  $('anAlta').onclick=async()=>{if(!confirm('Dar alta a este usuário? Ele continua usando a ferramenta livremente. Gere o PDF de alta em Atender.'))return;
+    try{await setSt(e.id,'alta',$('anD').value.trim()||'Alta.');msg('anM','✅ Alta registrada. Gere agora o PDF de alta em Atender, para o usuário carregar.');envios()}catch(x){msg('anM','❌ '+(x.message||x),1)}};
+  $('anLd').onclick=async()=>{let nm='',em='';try{const {data}=await sb.from('treinos').select('paciente_nome,paciente_email').eq('codigo',e.codigo).maybeSingle();nm=(data&&data.paciente_nome)||'';em=(data&&data.paciente_email)||''}catch(x){}
+    try{localStorage.setItem('elx_laudo_pre',JSON.stringify({ts:Date.now(),nome:nm,email:em,relato:j.relato||[],apoio:($('anD').value||'')+'\n\n'+(j.como_alcancar||[]).map(x=>'- '+x).join('\n'),tarefas:sel().map(x=>x.id)}))}catch(x){}
+    location.href='/piloto-guiado.html?modo=real&pre=1'}}
+(async()=>{try{const u=await eu();const {data}=await sb.from('profiles').select('ai_key,ai_cfg,ai_provider').eq('id',u.id).maybeSingle();PROF=data||{}}catch(e){}})();
+/* ---------- estudar laudo ---------- */
+const f1=(v,d=1)=>v==null?'—':(+v).toFixed(d);
+function statsJ(tk,a,b){const w=tk.filter(k=>k.ct>=a&&k.ct<=b),Vv=w.filter(k=>k.voz),m=x=>x.length?x.reduce((s,y)=>s+y,0)/x.length:null;
+  return{dur:+(b-a).toFixed(1),voz:w.length?Vv.length/w.length:0,f0:m(Vv.map(k=>k.f0)),jit:m(Vv.map(k=>k.jit)),shim:m(Vv.map(k=>k.shim)),hnr:m(Vv.map(k=>k.hnr)),db:m(w.map(k=>k.db))}}
+const sTxt=s=>`${s.dur} s · voz ${Math.round(s.voz*100)}% · F0 ${f1(s.f0,0)} Hz · jitter ${f1(s.jit,2)}% · shimmer ${f1(s.shim,2)} dB · HNR ${f1(s.hnr)} dB · ${f1(s.db)} dBFS`;
+const nk=()=>'esp_notas_'+U.id+'_'+LZ.id,salvaN=()=>{try{localStorage.setItem(nk(),JSON.stringify(NOTAS))}catch(e){}};
+function renderN(){$('nts').innerHTML=NOTAS.map((n,i)=>`<div class="nt"><b>${fm2(n.t)}</b> ${esc(n.txt||'(sem texto)')}<br><small>${esc(n.est)}</small> <button class="b g sm" style="width:auto;padding:3px 8px" onclick="NOTAS.splice(${i},1);salvaN();renderN()">✕</button></div>`).join('');$('bEx').style.display=NOTAS.length?'block':'none'}
+const fm2=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+(s%60).toFixed(1).padStart(4,'0');
+async function abrir(f){
+  try{LZ=await laudoImporta(f)}catch(e){return msg('mE',e.message,1)}
+  msg('mE','Laudo de '+new Date(LZ.ts).toLocaleString('pt-BR')+' · '+(LZ.ex&&LZ.ex.nome)+(LZ.cod?' · treino '+LZ.cod:''));
+  $('est').style.display='grid';if(!V)V=Vibes8.mount($('grid'));
+  const a=$('aud');a.src=URL.createObjectURL(new Blob([LZ.ab],{type:LZ.tipo||'audio/webm'}));V.replay(LZ.tk,()=>a.currentTime);V.pause(false);V.fit();
+  try{NOTAS=JSON.parse(localStorage.getItem(nk())||'[]')}catch(e){NOTAS=[]}selA=selB=null;$('sel').textContent='Trecho isolado: nenhum. Toque em "Início aqui" e "Fim aqui" durante o áudio.';$('bTr').style.display='none';renderN();
+  $('rs').innerHTML=`<p><b>Usuário:</b> o laudo não traz nome nem e-mail; só medidas e áudio.</p><p>${esc(sTxt(statsJ(LZ.tk,0,LZ.res.dur)))}</p>
+   ${(LZ.check||[]).map(k=>`<p>${k.t==='ok'?'✔':k.t==='at'?'⚠️':'🔁'} ${esc(k.x)}</p>`).join('')}
+   ${LZ.txt?`<p><b>Transcrição do navegador:</b> ${esc(LZ.txt)}</p>`:''}${LZ.ia?`<p><b>Retorno da IA ao usuário:</b> ${esc(LZ.ia)}</p>`:''}<pre>${esc(JSON.stringify(LZ.meta,null,1))}</pre>`}
+$('fl').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)abrir(f)};
+$('bP').onclick=()=>{const p=!V.isPaused();V.pause(p);const a=$('aud');p?a.pause():a.play().catch(()=>{});$('bP').textContent=p?'▶ Retomar gráficos':'⏸ Pausar gráficos'};
+$('bPin').onclick=()=>{const t=$('aud').currentTime;NOTAS.push({t,txt:$('np').value.trim(),est:sTxt(statsJ(LZ.tk,Math.max(0,t-2.5),t+2.5))});$('np').value='';NOTAS.sort((x,y)=>x.t-y.t);salvaN();renderN()};
+function selUp(){if(selA!=null&&selB!=null&&selB>selA){$('sel').innerHTML='<b>Trecho isolado '+fm2(selA)+' a '+fm2(selB)+':</b> '+esc(sTxt(statsJ(LZ.tk,selA,selB)));$('bTr').style.display='block'}else $('sel').textContent='Trecho isolado: início '+(selA==null?'—':fm2(selA))+', fim '+(selB==null?'—':fm2(selB))}
+$('bA').onclick=()=>{selA=$('aud').currentTime;if(selB!=null&&selB<=selA)selB=null;selUp()};$('bB').onclick=()=>{selB=$('aud').currentTime;selUp()};
+$('bTr').onclick=()=>{const a=$('aud');a.currentTime=selA;a.play().catch(()=>{});clearInterval(stopB);stopB=setInterval(()=>{if(a.currentTime>=selB||a.paused){a.pause();clearInterval(stopB)}},60)};
+$('bEx').onclick=()=>dl(new Blob([`Notas do piloto — laudo ${LZ.id} (${new Date(LZ.ts).toLocaleString('pt-BR')}) — ${LZ.ex&&LZ.ex.nome}\n\n`+NOTAS.map(n=>`${fm2(n.t)}  ${n.txt||'(sem texto)'}\n   ${n.est}`).join('\n\n')+'\n\nTermômetro de método; não é diagnóstico.'],{type:'text/plain'}),`notas-${LZ.id}.txt`);
+
+(async()=>{
+  try{U=await eu()}catch(e){return}
+  try{await legalGate(sb,U,'piloto')}catch(e){}
+  try{const {data}=await sb.from('profiles').select('nome').eq('id',U.id).maybeSingle();$('quem').textContent=((data&&data.nome)||U.email)+' · '+U.email}catch(e){$('quem').textContent=U.email}
+  try{const {data}=await sb.from('pilotos_perfil').select('*').eq('id',U.id).maybeSingle();PIL=data||null}catch(e){PIL=null}
+  $('cad').innerHTML=PIL?`<p>🩺 Piloto cadastrado${PIL.registro||PIL.crm?' · '+esc(PIL.registro||PIL.crm):''}</p>`:'<p>⚠️ Você ainda não tem cadastro de piloto. <a href="cadastro-piloto.html" style="color:var(--a);font-weight:800">Cadastrar agora</a>. Sem ele, só o estudo de laudos fica disponível.</p>';
+  try{const q=new URLSearchParams(location.search);if(q.get('pn'))$('pn').value=q.get('pn');if(q.get('pe'))$('pe').value=q.get('pe')}catch(e){}
+  listar();envios()})();
+</script><script>(function(){var h='/app-medico.html';try{var x=localStorage.getItem('elx_home');if(/^\/app-(medico|master)\.html$/.test(x))h=x}catch(e){}document.querySelectorAll('[data-home]').forEach(function(a){a.href=h})})()</script><script src="/teste-selo.js"></script>
+<script src="/compartilhar.js"></script></body></html>
