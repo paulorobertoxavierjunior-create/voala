@@ -1,0 +1,8 @@
+Coloque aqui uma foto por serviço, em .jpg, com estes nomes:
+crepe_exec1  crepe_exec2  crepe_prem
+pizza_exec1  pizza_exec2  pizza_prem
+rodizio_pizza  rodizio_pizza_massas
+infantil  infantil_massas
+churrasco  feijoada  personalizado
+Exemplo: portfolio/churrasco.jpg. Sem foto, o app mostra um desenho do prato.
+Dica: fotos horizontais, até 200 KB cada (o celular do cliente agradece).

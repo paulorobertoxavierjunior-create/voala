@@ -1,0 +1,15 @@
+{
+  "name": "Voalá! Buffet · Espaço de Escuta",
+  "short_name": "Voalá!",
+  "description": "Conte sobre a sua festa, conheça os cardápios e receba o orçamento.",
+  "start_url": "./escuta.html?o=app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4EFE9",
+  "theme_color": "#E07B1A",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icone-voala-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-voala-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
