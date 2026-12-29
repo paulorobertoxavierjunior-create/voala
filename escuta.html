@@ -148,11 +148,6 @@
       <input id="nome" placeholder="Seu nome" autocomplete="name">
       <p class="rot">O que vamos celebrar?</p>
       <div class="chips" id="chipsOcasiao"></div>
-      <div class="livre">
-        <p class="rot">Ou conte do seu jeito</p>
-        <div class="linha"><input id="livre1" placeholder="Ex.: Sou a Ana, é o aniversário de 15 anos da minha filha"><button type="button" data-liv="1">Enviar</button></div>
-        <div class="conf" id="conf1"></div>
-      </div>
       <p class="erro" id="erro1"></p>
     </div>
     <a class="link-sec" id="zapDireto" href="#" target="_blank" rel="noopener">💬 Prefiro falar direto no WhatsApp</a>
@@ -178,11 +173,6 @@
       <input id="local" placeholder="Rua, bairro" autocomplete="street-address">
       <p class="rot">Ponto de referência</p>
       <input id="referencia" placeholder="Perto de quê fica?">
-      <div class="livre">
-        <p class="rot">Ou conte do seu jeito</p>
-        <div class="linha"><input id="livre2" placeholder="Ex.: dia 31 às 7 da noite"><button type="button" data-liv="2">Enviar</button></div>
-        <div class="conf" id="conf2"></div>
-      </div>
       <p class="erro" id="erro2"></p>
     </div>
   </section>
@@ -198,11 +188,6 @@
       <div class="pessoa"><div><b>Menores de 7</b><small>a cada 6 paga 1 inteira</small></div>
         <div class="step"><button type="button" data-alvo="c7" data-d="-1" aria-label="menos um menor">−</button><input id="c7" type="number" inputmode="numeric" value="0" min="0" aria-label="Menores de 7"><button type="button" data-alvo="c7" data-d="1" aria-label="mais um menor">+</button></div></div>
       <div class="total-conv" id="totalConv"></div>
-      <div class="livre">
-        <p class="rot">Ou conte do seu jeito</p>
-        <div class="linha"><input id="livre3" placeholder="Ex.: 35 adultos e 6 crianças de 8 anos"><button type="button" data-liv="3">Enviar</button></div>
-        <div class="conf" id="conf3"></div>
-      </div>
       <p class="erro" id="erro3"></p>
     </div>
   </section>
@@ -799,13 +784,7 @@ async function enviarLivre(p) {
 
 /* Barra de baixo: digitando no campo livre mostra só "Enviar"; depois do envio pede
    "Está certo ✓"; só então volta o "Continuar". */
-function atualizarBarra() {
-  const b = $("bProx"); if (passo > 3) { b.textContent = "Continuar →"; b.dataset.modo = ""; return; }
-  const digitado = $("livre" + passo).value.trim(), pendente = document.querySelector(`#conf${passo} .chips`);
-  if (digitado) { b.textContent = "Enviar"; b.dataset.modo = "enviar"; }
-  else if (pendente) { b.textContent = "Está certo ✓"; b.dataset.modo = "certo"; }
-  else { b.textContent = "Continuar →"; b.dataset.modo = ""; }
-}
+function atualizarBarra() { $("bProx").textContent = "Continuar →"; }
 function acaoProx() {
   const m = $("bProx").dataset.modo;
   if (m === "enviar") return enviarLivre(passo);
@@ -1095,7 +1074,7 @@ function avancar() { if (passo <= TOTAL && validar(passo)) mostrar(passo + 1); }
 
 /* ---------- eventos ---------- */
 $("trilha").innerHTML = "<i></i>".repeat(TOTAL);
-$("bProx").onclick = acaoProx;
+$("bProx").onclick = avancar;
 $("bVoltar").onclick = () => mostrar(Math.max(1, passo - 1));
 $("folhaOk").onclick = () => $("folha").classList.remove("on");
 $("folha").addEventListener("click", e => { if (e.target === $("folha")) $("folha").classList.remove("on"); });
@@ -1103,7 +1082,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") $("folha").c
 document.addEventListener("click", e => {
   const t = e.target.closest("button, a"); if (!t) return;
   if (t.dataset.oc) { ocasiao = t.dataset.oc; desenharChips(); salvar(); }
-  else if (t.dataset.liv) enviarLivre(+t.dataset.liv);
   else if (t.dataset.conf === "corrigir") { const c = t.closest(".conf"); c.innerHTML = ""; const f = t.closest(".passo").querySelector("input:not([id^=livre])"); if (f) f.focus(); atualizarBarra(); }
   else if (t.dataset.conf === "sim") { t.closest(".chips").remove(); atualizarBarra(); }
   else if (t.dataset.alvo) { const i = $(t.dataset.alvo); i.value = Math.max(0, (+i.value || 0) + +t.dataset.d); atualizarConv(); salvar(); }
@@ -1113,8 +1091,6 @@ document.addEventListener("click", e => {
   else if (t.dataset.ir) mostrar(+t.dataset.ir);
 });
 IDS.forEach(id => $(id).addEventListener("input", () => { if (["adultos", "c711", "c7"].includes(id)) atualizarConv(); salvar(); }));
-["livre1", "livre2", "livre3"].forEach(id => $(id).addEventListener("input", atualizarBarra));
-["livre1", "livre2", "livre3"].forEach((id, i) => $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); enviarLivre(i + 1); } }));
 $("cep").addEventListener("input", async e => {
   const d = e.target.value.replace(/\D/g, "").slice(0, 8);
   e.target.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
