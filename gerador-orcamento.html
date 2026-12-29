@@ -88,7 +88,13 @@
       <div><p class="rot">Data</p><input id="data" type="date" required></div>
       <div><p class="rot">Horário</p><input id="hora" type="time" required></div>
     </div>
-    <div style="margin-top:10px"><p class="rot">Local do evento (bairro)</p><input id="local" placeholder="Ex.: Adrianópolis" required></div>
+    <p class="rot" style="margin-top:14px">Endereço do evento</p>
+    <div class="duas" style="margin-top:0">
+      <div><p class="rot">CEP</p><input id="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code"></div>
+      <div><p class="rot">Número</p><input id="numero" inputmode="numeric" placeholder="Nº"></div>
+    </div>
+    <div style="margin-top:10px"><p class="rot">Rua e bairro</p><input id="local" placeholder="Rua, bairro" autocomplete="street-address"></div>
+    <div style="margin-top:10px"><p class="rot">Ponto de referência</p><input id="referencia" placeholder="Perto de quê fica?"></div>
   </section>
 
   <section class="card painel">
@@ -112,7 +118,7 @@
 
   <section class="card painel">
     <p class="titulo">4 · Seu orçamento</p>
-    <p class="fala">Prontinho! Confira abaixo. Pra garantir sua data, <b>envie o orçamento pro Voalá!</b>: o Chefe aprova e te pede os dados do contrato.</p>
+    <p class="fala">Prontinho! Confira abaixo. Pra garantir sua data, <b>envie o orçamento pro Voalá!</b>: o Chefe confirma a disponibilidade e te explica como reservar a data.</p>
     <canvas id="previa" width="1240" height="1754"></canvas>
     <div class="passos"><b>Como enviar:</b>
       <ol><li>Toque em <b>Enviar pro Voalá!</b></li><li>Escolha o <b>WhatsApp</b></li><li>Selecione o contato <b>Voalá! Buffet</b> e envie</li></ol>
@@ -220,6 +226,10 @@ function preco(k, integrais) {
   const unit = tabelaPrecos[f][k];
   return unit ? { unit, total: Math.round(integrais * unit) } : { unit: null, total: null };
 }
+function enderecoTxt() {
+  const cep = $("cep").value.trim(), n = $("numero").value.trim(), rua = $("local").value.trim();
+  return [rua, n && `nº ${n}`, cep && `CEP ${cep}`].filter(Boolean).join(", ") || "a definir";
+}
 const moeda = n => n == null ? "Sob consulta" : "R$ " + Number(n).toLocaleString("pt-BR");
 const dataBR = d => { if (!d) return "a definir"; const [a, m, dd] = d.split("-"); return `${dd}/${m}/${a.slice(2)}`; };
 const horaBR = h => { if (!h) return "a definir"; const [hh, mm] = h.split(":"); return mm === "00" ? `${+hh}h` : `${+hh}h${mm}`; };
@@ -239,7 +249,7 @@ $("limpar").onclick = () => { selecionados.clear(); atualizar(); };
 document.querySelectorAll(".step button").forEach(b => b.onclick = () => {
   const i = $(b.dataset.alvo); i.value = Math.max(0, (+i.value || 0) + +b.dataset.d); atualizar();
 });
-["nome", "data", "hora", "local", "adultos", "c711", "c7"].forEach(id => $(id).addEventListener("input", atualizar));
+["nome", "data", "hora", "cep", "numero", "local", "referencia", "adultos", "c711", "c7"].forEach(id => $(id).addEventListener("input", atualizar));
 
 function atualizar() {
   const { integrais } = contagem();
@@ -344,7 +354,6 @@ function desenhar(c) {
   const serv = m.length === 1 ? servicos[m[0]] : m.length > 1 ? `Comparativo de ${m.length} serviços` : "a escolher";
   const cab = [
     `Data prevista para o evento: **${dataBR($("data").value)}**, às **${horaBR($("hora").value)}**.`,
-    `Local: **${$("local").value.trim() || "a definir"}**`,
     `Convidados: **${integrais.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} integrais** ${convTexto().replace(/^[\d.,]+ integrais /, "")}`,
     `Serviço: **${serv}**`, `Modalidade: **${MODALIDADE}**`, `Inclusos: **${INCLUSOS}**`
   ];
@@ -353,8 +362,10 @@ function desenhar(c) {
   fonte(c, 13, { italic: true }); c.textAlign = "right"; c.fillText("Buffet", 724, 135);
   fonte(c, 8.5); c.textAlign = "center"; c.fillText("Soluções & Eventos", 640, 152); c.textAlign = "left";
 
-  rich(c, "Orientações do cliente.", 290, 182, 460, 11.5, { bold: true, align: "right" });
-  rich(c, ORIENTACAO, 290, 200, 460, 11.5, { italic: true, align: "right" });
+  rich(c, "Endereço do evento.", 290, 176, 460, 11.5, { bold: true, align: "right" });
+  let ye = 193 + rich(c, enderecoTxt(), 290, 193, 460, 11, { italic: true, align: "right" });
+  const ref = $("referencia").value.trim();
+  if (ref) rich(c, `Referência: ${ref}`, 290, ye, 460, 11, { italic: true, align: "right" });
 
   let tam = 12;
   while (tam > 8 && corpo(c, tam, false) > 836) tam -= 0.25;
@@ -400,15 +411,17 @@ function linkWhats() {
   const m = lista(), { integrais } = contagem();
   const itens = m.map(k => abaixoMinimo() ? `• ${servicos[k]}: orçamento com atendimento humano (menos de 20 integrais)` : `• ${servicos[k]}: ${moeda(preco(k, integrais).total)}`).join("\n");
   const msg = `Olá, Chefe Paulo! Aqui é ${$("nome").value.trim() || "um cliente"}. Fiz meu orçamento pelo site do Voalá!\n\n` +
-    `📅 ${dataBR($("data").value)}, às ${horaBR($("hora").value)}\n📍 Local: ${$("local").value.trim()}\n👥 ${convTexto()}\n\n${itens}\n\n` +
-    (abaixoMinimo() ? "Somos menos de 20 integrais. Pode montar meu orçamento comigo por aqui?" : m.length > 1 ? "Qual vocês me recomendam? Quero reservar e enviar os dados do contrato." : "Quero reservar! Aguardo a aprovação pra enviar os dados do contrato.");
+    `📅 ${dataBR($("data").value)}, às ${horaBR($("hora").value)}\n📍 ${enderecoTxt()}${$("referencia").value.trim() ? `\n🧭 Referência: ${$("referencia").value.trim()}` : ""}\n👥 ${convTexto()}\n\n${itens}\n\n` +
+    (abaixoMinimo() ? "Somos menos de 20 integrais. Pode montar meu orçamento comigo por aqui?" : m.length > 1 ? "Gostaria de saber mais. Como faço pra reservar a data?" : "Gostaria de saber mais. Como faço pra reservar a data?");
   return `https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`;
 }
 function valido(paraPdf = false) {
   if (!$("nome").value.trim()) { alert("Coloque seu nome."); $("nome").focus(); return false; }
   if (!$("data").value) { alert("Escolha a data do evento."); $("data").focus(); return false; }
   if (!$("hora").value) { alert("Escolha o horário do evento."); $("hora").focus(); return false; }
-  if (!$("local").value.trim()) { alert("Coloque o local do evento (bairro)."); $("local").focus(); return false; }
+  if (!$("cep").value.trim()) { alert("Coloque o CEP do evento."); $("cep").focus(); return false; }
+  if (!$("numero").value.trim()) { alert("Coloque o número do endereço."); $("numero").focus(); return false; }
+  if (!$("local").value.trim()) { alert("Coloque a rua e o bairro do evento."); $("local").focus(); return false; }
   if (!contagem().integrais) { alert("Informe quantos convidados."); return false; }
   if (!lista().length) { alert("Escolha pelo menos um serviço."); return false; }
   if (paraPdf && abaixoMinimo()) { alert("Para menos de 20 integrais, o orçamento é com atendimento humano. Toque em Confirmar para falar no WhatsApp."); return false; }
@@ -427,7 +440,7 @@ function montarPdf() {
   return pdf;
 }
 function msgEnvio() {
-  return `Olá, Chefe Paulo! Aqui é ${$("nome").value.trim()}. Segue meu orçamento do Voalá! (${dataBR($("data").value)}, ${convTexto()}). Aguardo a aprovação pra enviar os dados do contrato. 🧡`;
+  return `Olá, Chefe Paulo! Aqui é ${$("nome").value.trim()}. Segue meu orçamento do Voalá! (${dataBR($("data").value)}, ${convTexto()}). Gostaria de saber mais. Como faço pra reservar a data? 🧡`;
 }
 
 /* Botão principal da última aba: envia o PDF pro WhatsApp do Voalá */
@@ -457,6 +470,11 @@ $("bPdf").onclick = () => {
   montarPdf().save(nomeArq());
 };
 
+$("cep").addEventListener("input", e => {
+  const d = e.target.value.replace(/\D/g, "").slice(0, 8);
+  e.target.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
+});
+
 /* ---------- Abas ---------- */
 let aba = 0;
 const paineis = [...document.querySelectorAll(".painel")];
@@ -465,7 +483,9 @@ function podeSair(i) {
     if (!$("nome").value.trim()) { alert("Como podemos te chamar? Coloque seu nome."); $("nome").focus(); return false; }
     if (!$("data").value) { alert("Escolha a data do evento."); $("data").focus(); return false; }
     if (!$("hora").value) { alert("Escolha o horário do evento."); $("hora").focus(); return false; }
-    if (!$("local").value.trim()) { alert("Coloque o bairro do evento."); $("local").focus(); return false; }
+    if (!$("cep").value.trim()) { alert("Coloque o CEP do evento."); $("cep").focus(); return false; }
+    if (!$("numero").value.trim()) { alert("Coloque o número do endereço."); $("numero").focus(); return false; }
+    if (!$("local").value.trim()) { alert("Coloque a rua e o bairro do evento."); $("local").focus(); return false; }
   }
   if (i === 1 && !contagem().integrais) { alert("Informe quantos convidados."); return false; }
   if (i === 2 && !lista().length) { alert("Escolha pelo menos um serviço."); return false; }
