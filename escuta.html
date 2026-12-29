@@ -456,7 +456,7 @@ function runs(txt) {
 }
 /* Escreve texto com **negrito**, quebra linhas. Retorna a altura usada. */
 function rich(c, txt, x, y, maxW, tam, o = {}) {
-  const lh = tam * (o.lh || 1.55), ind = o.indent || 0, align = o.align || "left";
+  const lh = tam * (o.lh || 1.9), ind = o.indent || 0, align = o.align || "left";
   const palavras = [];
   for (const r of runs(txt)) r.t.split(/(\s+)/).forEach(w => { if (w) palavras.push({ t: w, b: r.b || o.bold }); });
   const est = b => ({ bold: b, italic: o.italic && !b, sans: o.sans });
@@ -492,11 +492,11 @@ function blocos() {
   };
 }
 
-function corpo(c, tam, draw) {
-  let y = 236; const x = 48, w = 700;
+function corpo(c, tam, draw, y0 = 236) {
+  let y = y0; const x = 48, w = 700;
   const texto = t => t.split("\n").map(s => s.trim()).filter(Boolean).forEach(l => {
-    if (l.startsWith("#")) { y += tam * 0.7; y += rich(c, l.replace(/^#+\s*/, ""), x, y, w, tam, { bold: true, draw }) + tam * 0.15; }
-    else y += rich(c, l, x, y, w, tam, { italic: true, indent: tam * 1.6, draw }) + tam * 0.3;
+    if (l.startsWith("#")) { y += tam * 0.9; y += rich(c, l.replace(/^#+\s*/, ""), x, y, w, tam, { bold: true, draw }) + tam * 0.3; }
+    else y += rich(c, l, x, y, w, tam, { italic: true, indent: tam * 1.6, draw }) + tam * 0.6;
   });
   const b = blocos();
   if (b.antes) texto(b.antes);
@@ -543,9 +543,10 @@ function desenhar(c) {
   const ref = $("referencia").value.trim();
   if (ref) rich(c, `Referência: ${ref}`, 290, ye, 460, 11, { italic: true, align: "right" });
 
-  let tam = 12;
+  let tam = 14.5;
   while (tam > 8 && corpo(c, tam, false) > 836) tam -= 0.25;
-  corpo(c, tam, true);
+  const usado = corpo(c, tam, false) - 236, y0 = 236 + Math.max(0, (836 - 236 - usado) / 2);
+  corpo(c, tam, true, y0);
 
   const vals = m.map(k => preco(k, integrais).total).filter(v => v != null);
   let rotulo = "", valor = "";
@@ -782,6 +783,10 @@ async function enviarLivre(p) {
   const campo = $("livre" + p), conf = $("conf" + p), erro = $("erro" + p);
   const texto = campo.value.trim(); erro.textContent = "";
   if (!texto) { erro.textContent = "Escreva um pouquinho e toque em Enviar."; return; }
+  if (/^(isso( mesmo)?|sim|ok|certo|certinho|t[aá] certo|est[aá] certo|pode ser|perfeito|confirmo)[\s.!]*$/i.test(texto) && validar(p)) {
+    campo.value = ""; conf.innerHTML = `<div class="msg"><div class="av">V!</div><div class="bolha">Combinado! Quando estiver tudo certo, toque em <b>Continuar</b>.</div></div>`;
+    atualizarBarra(); return;
+  }
   conf.innerHTML = `<div class="msg"><div class="av">V!</div><div class="bolha">Escutando…</div></div>`;
   const r = await interpretar(p, texto);
   const resumo = resumoCampos(p, r.campos);
@@ -789,6 +794,23 @@ async function enviarLivre(p) {
   aplicar(r.campos);
   conf.innerHTML = `<div class="msg"><div class="av">V!</div><div class="bolha">Entendi: <b>${esc(resumo)}</b>. Certo?${r.fala ? "<br><small>" + esc(r.fala) + "</small>" : ""}<div class="chips"><button type="button" data-conf="sim">Sim, está certo</button><button type="button" data-conf="corrigir">Corrigir</button></div></div></div>`;
   campo.value = "";
+  atualizarBarra();
+}
+
+/* Barra de baixo: digitando no campo livre mostra só "Enviar"; depois do envio pede
+   "Está certo ✓"; só então volta o "Continuar". */
+function atualizarBarra() {
+  const b = $("bProx"); if (passo > 3) { b.textContent = "Continuar →"; b.dataset.modo = ""; return; }
+  const digitado = $("livre" + passo).value.trim(), pendente = document.querySelector(`#conf${passo} .chips`);
+  if (digitado) { b.textContent = "Enviar"; b.dataset.modo = "enviar"; }
+  else if (pendente) { b.textContent = "Está certo ✓"; b.dataset.modo = "certo"; }
+  else { b.textContent = "Continuar →"; b.dataset.modo = ""; }
+}
+function acaoProx() {
+  const m = $("bProx").dataset.modo;
+  if (m === "enviar") return enviarLivre(passo);
+  if (m === "certo") { const c = document.querySelector(`#conf${passo} .chips`); if (c) c.remove(); atualizarBarra(); return; }
+  avancar();
 }
 
 /* ---------- passo 1: chips ---------- */
@@ -1060,6 +1082,7 @@ function mostrar(p) {
   $("bVoltar").style.visibility = p === 1 ? "hidden" : "visible";
   $("bProx").style.display = p === TOTAL ? "none" : "";
   $("barra").querySelector(".bt").style.gridTemplateColumns = p === TOTAL ? "1fr" : "1fr 2fr";
+  atualizarBarra();
   if (p === 2) $("saud2").textContent = primeiroNome() ? `Que lindo, ${primeiroNome()}!` : "Que lindo!";
   if (p === 3) atualizarConv();
   if (p === 4) desenharGaleria();
@@ -1072,7 +1095,7 @@ function avancar() { if (passo <= TOTAL && validar(passo)) mostrar(passo + 1); }
 
 /* ---------- eventos ---------- */
 $("trilha").innerHTML = "<i></i>".repeat(TOTAL);
-$("bProx").onclick = avancar;
+$("bProx").onclick = acaoProx;
 $("bVoltar").onclick = () => mostrar(Math.max(1, passo - 1));
 $("folhaOk").onclick = () => $("folha").classList.remove("on");
 $("folha").addEventListener("click", e => { if (e.target === $("folha")) $("folha").classList.remove("on"); });
@@ -1081,8 +1104,8 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button, a"); if (!t) return;
   if (t.dataset.oc) { ocasiao = t.dataset.oc; desenharChips(); salvar(); }
   else if (t.dataset.liv) enviarLivre(+t.dataset.liv);
-  else if (t.dataset.conf === "corrigir") { const c = t.closest(".conf"); c.innerHTML = ""; const f = t.closest(".passo").querySelector("input:not([id^=livre])"); if (f) f.focus(); }
-  else if (t.dataset.conf === "sim") t.closest(".chips").remove();
+  else if (t.dataset.conf === "corrigir") { const c = t.closest(".conf"); c.innerHTML = ""; const f = t.closest(".passo").querySelector("input:not([id^=livre])"); if (f) f.focus(); atualizarBarra(); }
+  else if (t.dataset.conf === "sim") { t.closest(".chips").remove(); atualizarBarra(); }
   else if (t.dataset.alvo) { const i = $(t.dataset.alvo); i.value = Math.max(0, (+i.value || 0) + +t.dataset.d); atualizarConv(); salvar(); }
   else if (t.dataset.fav) { const k = t.dataset.fav; favoritos = favoritos.includes(k) ? favoritos.filter(x => x !== k) : [...favoritos, k]; t.classList.toggle("on", favoritos.includes(k)); t.textContent = favoritos.includes(k) ? "♥" : "♡"; t.setAttribute("aria-pressed", favoritos.includes(k)); if (!favoritos.includes(escolhido)) escolhido = ""; $("erro4").textContent = ""; salvar(); }
   else if (t.dataset.ver) verProposta(t.dataset.ver);
@@ -1090,6 +1113,7 @@ document.addEventListener("click", e => {
   else if (t.dataset.ir) mostrar(+t.dataset.ir);
 });
 IDS.forEach(id => $(id).addEventListener("input", () => { if (["adultos", "c711", "c7"].includes(id)) atualizarConv(); salvar(); }));
+["livre1", "livre2", "livre3"].forEach(id => $(id).addEventListener("input", atualizarBarra));
 ["livre1", "livre2", "livre3"].forEach((id, i) => $(id).addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); enviarLivre(i + 1); } }));
 $("cep").addEventListener("input", async e => {
   const d = e.target.value.replace(/\D/g, "").slice(0, 8);
