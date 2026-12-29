@@ -1,5 +1,5 @@
 /* Voalá! · Espaço de Escuta · service worker mínimo: sempre tenta a rede; sem internet, mostra a última tela guardada. */
-const CACHE = "voala-escuta-v1", ARQ = ["./escuta.html", "./escuta.webmanifest", "./icone-voala-192.png"];
+const CACHE = "voala-escuta-v2", ARQ = ["./escuta.html", "./escuta.webmanifest", "./icone-voala-192.png", "./logo-voala.jpg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQ)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
